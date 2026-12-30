@@ -1,0 +1,15 @@
+{
+  "name": "byom-connector",
+  "displayName": "BYOM Connector",
+  "version": "1.0.0",
+  "description": "Connects any OpenAI-compatible AI provider (Base URL + API key) to Google Antigravity via agy-byom, verifies models and tool-calling, and syncs them to the model picker.",
+  "author": "CVSCharan",
+  "homepage": "https://github.com/CVSCharan/byom-connector",
+  "repository": "https://github.com/CVSCharan/byom-connector",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Connect a custom OpenAI-compatible Base URL and API key to Antigravity",
+    "List available models from my custom /v1 endpoint and sync them",
+    "Verify agy-byom gateway health and test tool-calling on my models"
+  ]
+}
