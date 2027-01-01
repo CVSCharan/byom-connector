@@ -25,7 +25,6 @@ for (const route of ROUTES) {
       const body = page.locator("body");
       await expect(body).toBeVisible();
       
-      // Check that body scrollWidth doesn't exceed viewport width
       const scrollWidth = await body.evaluate((el) => el.scrollWidth);
       const viewportWidth = await page.evaluate(() => window.innerWidth);
       expect(scrollWidth).toBeLessThanOrEqual(viewportWidth);
@@ -57,7 +56,6 @@ test.describe("Homepage specific", () => {
     const heroHeading = page.locator("#hero-heading");
     await expect(heroHeading).toBeVisible();
     
-    // Check that text color is proper (not near-white on near-white)
     const textColor = await heroHeading.evaluate((el) => 
       window.getComputedStyle(el).color
     );
@@ -67,7 +65,8 @@ test.describe("Homepage specific", () => {
   test("CTA buttons are visible and functional", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     
-    const getStartedBtn = page.locator('a[href="/docs/getting-started"]').first();
+    // The Get Started button in hero section is a Link, not the hidden nav link
+    const getStartedBtn = page.locator('main a[href="/docs/getting-started"]').first();
     await expect(getStartedBtn).toBeVisible();
     
     const githubBtn = page.locator('a[href="https://github.com/CVSCharan/byom-connector"]').first();
@@ -79,14 +78,17 @@ test.describe("FAQ functionality", () => {
   test("FAQ items can be expanded", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     
-    const faqHeading = page.locator("text=FAQ");
-    const count = await faqHeading.count();
+    // FAQ buttons are <button> elements in the FAQ section
+    const faqButtons = page.locator('dl button[aria-expanded="false"]');
+    const count = await faqButtons.count();
     
     if (count > 0) {
-      // Find FAQ button or summary
-      const faqItem = page.locator('[role="button"]').first();
-      await faqItem.click();
+      await faqButtons.first().click();
       await page.waitForTimeout(300);
+      
+      // Check if content is visible after click
+      const firstContent = page.locator('dd[id^="faq-panel-"]').first();
+      await expect(firstContent).toBeVisible();
     }
   });
 });
