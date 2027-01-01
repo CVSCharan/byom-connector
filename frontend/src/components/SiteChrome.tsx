@@ -90,12 +90,8 @@ export function SiteFooter() {
                 MIT License
               </a>
             </li>
-            <li>
-              <Link href="/support" className="hover:text-zinc-200">Support</Link>
-            </li>
-            <li>
-              <Link href="/privacy" className="hover:text-zinc-200">Privacy &amp; credentials</Link>
-            </li>
+            <li><Link href="/support" className="hover:text-zinc-200">Support</Link></li>
+            <li><Link href="/privacy" className="hover:text-zinc-200">Privacy & credentials</Link></li>
           </ul>
         </div>
         <div>
