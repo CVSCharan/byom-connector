@@ -1,109 +1,97 @@
 @import "tailwindcss";
 
 /*
-  BYOM Connector — Premium Developer-Tool Website Design System
+  BYOM Connector — Premium Dark-First Design System
   Brand: cvsthra | Product: BYOM Connector
-  Theme: Intentionally dark-first (no light-mode toggle)
-  
-  Design Philosophy:
-  - Canvas: #08090D (deep dark) with subtle purple/blue tints
-  - Panels: #0C0D12 (elevated surfaces)
-  - Text: #F4F4F5 (bright white)
-  - Accent: Violet (#8B5CF6) and Cyan (#22D3EE)
-  - Typography: Geist Sans + Geist Mono
-  - No light-mode support — intentional dark-first design
+  Theme: Intentionally dark-first only — no light-mode toggle
 */
 
 @theme inline {
-  /* Primary surfaces */
+  /* Primary surfaces - intentionally dark and consistent */
   --color-canvas: #08090D;
-  --color-panel: #0C0D12;
+  --color-panel: #0C0D12;  
   --color-surface: #18181B;
   
-  /* Text colors */
+  /* Text hierarchy */
   --color-ink: #F4F4F5;
-  --color-ink-muted: #98A2B3;
+  --color-ink-muted: #8D8FA9;
   --color-ink-dim: #64748B;
   
-  /* Accents */
+  /* Accents - consistent in both modes */
   --color-violet: #8B5CF6;
-  --color-violet-light: #A78BFA;
-  --color-violet-dark: #7C3AED;
   --color-cyan: #22D3EE;
-  --color-cyan-light: #67E8F9;
-  --color-cyan-dark: #0891B2;
   
   /* Borders */
   --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-hover: rgba(255, 255, 255, 0.16);
   
   /* Fonts */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-/* CSS variables for consistency */
+/* CSS variables (renamed to avoid conflicts) */
 :root {
-  --bg-canvas: #08090D;
-  --bg-panel: #0C0D12;
-  --bg-surface: #18181B;
+  --color-bg-canvas: #08090D;
+  --color-bg-panel: #0C0D12;
+  --color-bg-surface: #18181B;
   
-  --text-ink: #F4F4F5;
-  --text-muted: #98A2B3;
-  --text-dim: #64748B;
+  --color-text-primary: #F4F4F5;
+  --color-text-secondary: #8D8FA9;
+  --color-text-muted: #64748B;
   
-  --accent-violet: #8B5CF6;
-  --accent-cyan: #22D3EE;
-  --border: rgba(255, 255, 255, 0.08);
+  --color-accent-violet: #8B5CF6;
+  --color-accent-cyan: #22D3EE;
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
 }
 
-/* Dark-first design — no light-mode toggle */
+/* Dark-first theme only - no light-mode support to avoid conflicts */
 html {
   scroll-behavior: smooth;
-  background: var(--bg-canvas);
+  background: var(--color-bg-canvas);
 }
 
 body {
-  font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-  background: var(--bg-canvas);
-  color: var(--text-ink);
+  font-family: var(--font-sans), system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
   min-height: 100vh;
 }
 
+/* Code fonts */
 code,
 pre,
 kbd,
 samp {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Aurora background lighting */
+/* Aurora background - subtle, non-distracting */
 .aurora {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  opacity: 0.4;
   background-image: 
-    radial-gradient(ellipse 80% 60% at 20% 15%, rgba(139, 92, 246, 0.15) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 50% at 80% 80%, rgba(34, 211, 238, 0.12) 0%, transparent 60%);
-  mask-image: radial-gradient(ellipse 90% 90% at 50% 40%, black 0%, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 90% at 50% 40%, black 0%, transparent 80%);
-  opacity: 0.6;
+    radial-gradient(ellipse 80% 60% at 20% 15%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 50% at 80% 80%, rgba(34, 211, 238, 0.06) 0%, transparent 50%);
+  mask-image: radial-gradient(ellipse 90% 90% at 50% 40%, black 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 90% at 50% 40%, black 0%, transparent 75%);
 }
 
-/* Subtle dot/grid background */
+/* Subtle grid background */
 .bg-grid {
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
-/* Focus visibility for keyboard navigation */
+/* Focus visibility */
 :focus-visible {
-  outline: 2px solid var(--accent-violet);
+  outline: 2px solid var(--color-accent-violet);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -122,84 +110,31 @@ samp {
   }
 }
 
-/* Custom animations */
+/* Animations */
 @keyframes float-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: translateY(0);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-4px);
-  }
+  0%, 100% { opacity: 0.55; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-4px); }
 }
-
-.animate-float-pulse {
-  animation: float-pulse 6s ease-in-out infinite;
-}
-
-@keyframes flow-dash {
-  to {
-    stroke-dashoffset: -24;
-  }
-}
-
-.animate-flow {
-  stroke-dasharray: 4 8;
-  animation: flow-dash 1.6s linear infinite;
-}
+.animate-float-pulse { animation: float-pulse 6s ease-in-out infinite; }
 
 @keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
-.animate-rise {
-  animation: rise-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-.animate-shimmer {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(139, 92, 246, 0.1) 50%,
-    transparent 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 3s infinite;
-}
+.animate-rise { animation: rise-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
-
 ::-webkit-scrollbar-track {
-  background: var(--bg-panel);
+  background: var(--color-bg-panel);
 }
-
 ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.15);
   border-radius: 5px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.25);
 }
