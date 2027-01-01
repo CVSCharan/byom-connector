@@ -10,8 +10,8 @@ export function CodeBlock({
   copy?: boolean;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0c0d12] shadow-lg shadow-black/30">
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-white/[0.02] px-4 py-2.5">
+    <div className="overflow-hidden rounded-xl border border-zinc-800/50 bg-[var(--bg-panel)] shadow-lg shadow-black/30">
+      <div className="flex items-center justify-between gap-3 border-b border-zinc-800/50 bg-zinc-950/50 px-4 py-2.5">
         <span className="font-mono text-xs text-zinc-400">{filename ?? "terminal"}</span>
         {copy ? <CopyButton text={code} /> : null}
       </div>
