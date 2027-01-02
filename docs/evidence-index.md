@@ -1,12 +1,20 @@
 # Evidence Index
 
-## S09 / S09.1 Candidate Qualification (`feat/s09-dx-redesign`)
+## S09.1 Final Candidate Qualification (`feat/s09-dx-redesign`)
 
-- **Playwright Suite (Localhost Production Build)**: **150/150 PASS** across 5 viewports (`320×640`, `390×844`, `768×1024`, `1440×900`, `1920×1080`), including WAI-ARIA arrow-key OS tab navigation, starting at Step 1 (`Prerequisites`), `Next step` / `Previous` journey, `Wrap`/`Unwrap` toggle, exact clipboard command contents, separate Advanced/Uninstall blocks, and `0px` horizontal overflow at `320px`.
+- **Playwright Suite (Localhost Production Build)**: **150/150 PASS** across 5 viewports (`320×640`, `390×844`, `768×1024`, `1440×900`, `1920×1080`), including WAI-ARIA arrow-key OS tab navigation, starting at Step 1 (`Prerequisites`), `Next step` / `Previous` journey, `Wrap`/`Unwrap` toggle, exact `toBe()` clipboard command equality for both `macOS / Linux` and `Windows` (both unwrapped and wrapped), separate Advanced/Uninstall blocks, and `0px` horizontal overflow at `320px`.
+- **S09.1 Lighthouse (Localhost Production Build, Lighthouse `13.9.1`, `HeadlessChrome/159.0.0.0`)**:
+  - **Desktop**: Performance **100**, Accessibility **100**, Best Practices **100**, SEO **100** (`color-contrast: PASS`)
+    - Raw artifacts: `docs/evidence/S09.1/lighthouse/desktop.report.json`, `.html`
+  - **Mobile**: Performance **100**, Accessibility **100**, Best Practices **100**, SEO **100** (`color-contrast: PASS`)
+    - Raw artifacts: `docs/evidence/S09.1/lighthouse/mobile.report.json`, `.html`
+- **Accepted Runtime-Evidence Deferral (`F21`)**: Authentic runtime screenshots of `agy-byom` and the Antigravity model picker are deferred (not completed runtime verification). The hero terminal (`setup-byom.sh — illustrative session`) remains clearly labelled as illustrative.
+
+## S09 Baseline Qualification (`feat/s09-dx-redesign`, `9cd1531`)
+
 - **S09 Lighthouse (Localhost Production Build, Lighthouse `13.9.1`, `HeadlessChrome/159.0.0.0`)**:
   - **Desktop**: Performance **100**, Accessibility **100**, Best Practices **100**, SEO **100** (`docs/evidence/S09/lighthouse/desktop.report.json`, `.html`)
   - **Mobile**: Performance **100**, Accessibility **100**, Best Practices **100**, SEO **100** (`docs/evidence/S09/lighthouse/mobile.report.json`, `.html`)
-- **Known Evidence Gap (F21)**: The hero terminal (`setup-byom.sh — illustrative session`) is clearly labelled as illustrative; authentic runtime screenshots of `agy-byom` and the Antigravity model picker require a live Antigravity GUI session.
 
 ## S08 Production Baseline (`https://byom-connector.charan-cvs.dev/`, `main` @ `f69aec4`)
 

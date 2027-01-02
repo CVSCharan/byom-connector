@@ -17,4 +17,4 @@
 - Visually inspect the S09.1 Vercel preview on **PR #4** and authorize merge into `main`.
 - Supply Primary Contact Name, Primary Contact Email, and Public Support URL, and authorize Marketplace submission (`docs/marketplace-submission.md`).
 
-> Note (F21): Authentic runtime screenshots of `agy-byom` and the Antigravity model picker are not captured in this web qualification environment; the hero terminal remains clearly labelled as an illustrative session.
+> Accepted Deferral (`F21`): Authentic runtime screenshots of `agy-byom` and the Antigravity model picker are recorded as an accepted runtime-evidence deferral (not completed runtime verification); the hero terminal remains clearly labelled as an illustrative session.

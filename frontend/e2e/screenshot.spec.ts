@@ -90,25 +90,36 @@ test.describe("Homepage specific", () => {
     // F15: OS tabs support ArrowRight / ArrowLeft keyboard navigation
     const unixTab = page.getByRole("tab", { name: "macOS / Linux" });
     const winTab = page.getByRole("tab", { name: "Windows" });
+    const nextBtn = page.getByRole("button", { name: "Next step →" });
+
+    // Step to Install connector on macOS / Linux and test exact unwrapped + wrapped clipboard
+    await nextBtn.click();
+    const expectedUnixClone =
+      'git clone "https://github.com/CVSCharan/byom-connector.git" \\\n  "$HOME/.gemini/config/plugins/byom-connector"';
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.locator("#install").getByRole("button", { name: "Copy command" }).first().click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedUnixClone);
+
+    const wrapBtn = page.locator("#install").getByRole("button", { name: "Wrap" }).first();
+    await wrapBtn.click();
+    await expect(page.locator("#install").getByRole("button", { name: "Unwrap" }).first()).toBeVisible();
+    await page.locator("#install").getByRole("button", { name: "Copy command" }).first().click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedUnixClone);
+
+    // Switch to Windows via ArrowRight and test exact unwrapped + wrapped clipboard
     await unixTab.focus();
     await page.keyboard.press("ArrowRight");
     await expect(winTab).toBeFocused();
     await expect(winTab).toHaveAttribute("aria-selected", "true");
 
-    // Step through Next step -> Install -> Connect -> Verify & restart
-    const nextBtn = page.getByRole("button", { name: "Next step →" });
-    await nextBtn.click();
-    await expect(page.locator("#install")).toContainText("USERPROFILE");
-
-    // F18: Wrap toggle preserves exact clipboard contents
-    const wrapBtn = page.locator("#install").getByRole("button", { name: "Wrap" }).first();
-    await wrapBtn.click();
-    await expect(page.locator("#install").getByRole("button", { name: "Unwrap" }).first()).toBeVisible();
-
-    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    const expectedWinClone =
+      'git clone "https://github.com/CVSCharan/byom-connector.git" `\n  "$env:USERPROFILE\\.gemini\\config\\plugins\\byom-connector"';
     await page.locator("#install").getByRole("button", { name: "Copy command" }).first().click();
-    const copiedClone = await page.evaluate(() => navigator.clipboard.readText());
-    expect(copiedClone).toContain('git clone "https://github.com/CVSCharan/byom-connector.git"');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedWinClone);
+
+    await page.locator("#install").getByRole("button", { name: "Unwrap" }).first().click();
+    await page.locator("#install").getByRole("button", { name: "Copy command" }).first().click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedWinClone);
 
     // Step to Verify & restart and expand separate Advanced & Uninstall blocks (F19)
     await nextBtn.click();
