@@ -150,14 +150,14 @@ try {
     $parts = $key -split "\."
     $obj = $doctorJson
     foreach ($part in $parts) {
-      if ($obj -eq $null -or $obj -eq [null] -or (-not $obj.PSObject.Properties.Contains($part))) {
+      if ($null -eq $obj -or $obj.PSObject.Properties.Match($part).Count -eq 0) {
         throw "Missing required doctor field: $key"
       }
       $obj = $obj.$part
     }
   }
-  if ($doctorJson.ok -ne $true -or $doctorJson.validationOk -ne $true -or $doctorJson.antigravity?.inSync -ne $true) {
-    throw "agy-byom doctor reported unhealthy state (ok=$($doctorJson.ok), validationOk=$($doctorJson.validationOk), inSync=$($doctorJson.antigravity?.inSync))"
+  if ($doctorJson.ok -ne $true -or $doctorJson.validationOk -ne $true -or $doctorJson.antigravity.inSync -ne $true) {
+    throw "agy-byom doctor reported unhealthy state (ok=$($doctorJson.ok), validationOk=$($doctorJson.validationOk), inSync=$($doctorJson.antigravity.inSync))"
   }
 } finally {
   Remove-Item Env:BYOM_PROVIDER_KEY -ErrorAction SilentlyContinue

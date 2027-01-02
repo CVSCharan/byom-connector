@@ -2,9 +2,3 @@ title = "BYOM Connector Gitleaks Config"
 
 [extend]
 useDefault = true
-
-[[allowlists]]
-description = "Allowlist exact historical synthetic test token finding in commit 664cdf8 (replaced with runtime-generated token)"
-fingerprints = [
-  "664cdf882079646575c71f295dff5b6e8b889363:tests/runtime/test-setup.mjs:generic-api-key:11"
-]
