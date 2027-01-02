@@ -2,7 +2,11 @@ import Link from "next/link";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="group inline-flex items-center gap-2.5" aria-label="BYOM Connector home">
+    <Link
+      href="/"
+      className="group inline-flex items-center gap-2.5"
+      aria-label={compact ? "BYOM Connector" : undefined}
+    >
       <svg viewBox="0 0 256 256" className="h-7 w-7 shrink-0" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="navBridgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -38,7 +42,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <span className="text-sm font-semibold tracking-tight text-zinc-100">
           BYOM Connector
-          <span className="ml-2 hidden font-mono text-[10px] font-normal text-zinc-500 sm:inline">
+          <span className="ml-2 hidden font-mono text-[10px] font-normal text-zinc-400 sm:inline">
             by cvsthra
           </span>
         </span>
@@ -72,7 +76,7 @@ export function SiteHeader() {
           </a>
           <Link
             href="/docs/getting-started"
-            className="ml-1 sm:ml-2 whitespace-nowrap rounded-lg bg-violet-500 px-3 py-1.5 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-violet-400"
+            className="ml-1 sm:ml-2 whitespace-nowrap rounded-lg bg-violet-600 px-3 py-1.5 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-violet-500"
           >
             Get started
           </Link>
@@ -88,13 +92,13 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo />
-          <p className="mt-3 max-w-xs text-sm text-zinc-500">
+          <p className="mt-3 max-w-xs text-sm text-zinc-400">
             Connect any OpenAI-compatible /v1 endpoint to Google Antigravity via agy-byom.
             Your keys stay local.
           </p>
         </div>
         <div>
-          <h3 className="font-mono text-xs uppercase tracking-widest text-zinc-600">Product</h3>
+          <h3 className="font-mono text-xs uppercase tracking-widest text-zinc-400">Product</h3>
           <ul className="mt-4 space-y-2 text-sm text-zinc-400">
             <li><Link href="/docs/getting-started" className="hover:text-zinc-200">Getting started</Link></li>
             <li><Link href="/docs/providers" className="hover:text-zinc-200">Providers</Link></li>
@@ -103,7 +107,7 @@ export function SiteFooter() {
           </ul>
         </div>
         <div>
-          <h3 className="font-mono text-xs uppercase tracking-widest text-zinc-600">Open source</h3>
+          <h3 className="font-mono text-xs uppercase tracking-widest text-zinc-400">Open source</h3>
           <ul className="mt-4 space-y-2 text-sm text-zinc-400">
             <li>
               <a href="https://github.com/CVSCharan/byom-connector" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200">
@@ -120,11 +124,11 @@ export function SiteFooter() {
           </ul>
         </div>
         <div>
-          <h3 className="font-mono text-xs uppercase tracking-widest text-zinc-600">Built by</h3>
-          <p className="mt-4 text-sm text-zinc-400">
-            <span className="font-medium text-zinc-200">cvsthra</span>
+          <h3 className="font-mono text-xs uppercase tracking-widest text-zinc-400">Built by</h3>
+          <p className="mt-4 text-sm text-zinc-300">
+            <span className="font-medium text-zinc-100">cvsthra</span>
             <br />
-            <span className="text-zinc-600">Community plugin for Google Antigravity.</span>
+            <span className="text-zinc-400">Community plugin for Google Antigravity.</span>
           </p>
         </div>
       </div>

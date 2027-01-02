@@ -6,20 +6,19 @@
 - **Playwright Evidence Archive**: Artifact `18434601109` (`2.62 MB`, expiring January 16, 2027) on run `53221823439`.
 - **Post-Merge `main` CI Run (`c1573ac`)**: [Run 53222160108](https://github.com/CVSCharan/byom-connector/actions/runs/53222160108) — **PASS**.
 
-## Production Lighthouse Qualification (`https://byom-connector.charan-cvs.dev/`)
+## S08 Candidate Lighthouse Qualification (PR #2, Local Production Build)
 
 - **Tooling**: Lighthouse `13.9.1`, `HeadlessChrome/159.0.0.0`
-- **Desktop** (`2027-01-02T00:23:27.711Z`, `formFactor: desktop`):
-  - Performance: **97** (target ≥ 90)
-  - Accessibility: **96** (target ≥ 95)
-  - Best Practices: **100** (target ≥ 95)
-  - SEO: **100** (target ≥ 95)
+- **Desktop**: Performance **100**, Accessibility **100**, Best Practices **100**, SEO **100** (`color-contrast: PASS`, `label-content-name-mismatch: PASS`)
+  - Raw artifacts: `docs/evidence/S08/lighthouse/desktop.report.json`, `docs/evidence/S08/lighthouse/desktop.report.html`
+- **Mobile**: Performance **100**, Accessibility **100**, Best Practices **100**, SEO **100** (`color-contrast: PASS`, `label-content-name-mismatch: PASS`)
+  - Raw artifacts: `docs/evidence/S08/lighthouse/mobile.report.json`, `docs/evidence/S08/lighthouse/mobile.report.html`
+
+## S07.3 Historical Production Lighthouse Baseline (`https://byom-connector.charan-cvs.dev/`)
+
+- **Desktop** (`2027-01-02T00:23:27.711Z`): Performance **97**, Accessibility **96**, Best Practices **100**, SEO **100**
   - Raw artifacts: `docs/evidence/S07.3/lighthouse/desktop.report.json`, `docs/evidence/S07.3/lighthouse/desktop.report.html`
-- **Mobile** (`2027-01-02T00:23:42.609Z`, `formFactor: mobile`):
-  - Performance: **100** (target ≥ 90)
-  - Accessibility: **96** (target ≥ 95)
-  - Best Practices: **100** (target ≥ 95)
-  - SEO: **100** (target ≥ 95)
+- **Mobile** (`2027-01-02T00:23:42.609Z`): Performance **100**, Accessibility **96**, Best Practices **100**, SEO **100**
   - Raw artifacts: `docs/evidence/S07.3/lighthouse/mobile.report.json`, `docs/evidence/S07.3/lighthouse/mobile.report.html`
 
 ## Production Route Smoke Verification
