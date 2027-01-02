@@ -17,9 +17,11 @@
    - **S10.2 Final Remediation & Merge**: Resolved `R16`–`R18` and residual version-stdin / sanitized-diagnostic edge cases (`a5597d2` -> `fa133de`). PR #6 merged into `main` (`827e67c`), Issue #5 closed, and post-merge `Runtime CI` (`53271462496`) passed across `ubuntu-latest`, `windows-latest`, `macos-latest`, and `secret-scan`. S09 production website verified unaffected (`12/12` routes `HTTP 200`).
    - **S10 Deterministic Engineering Qualification**: **Complete**. Live third-party provider qualification (`WP04`) and authentic runtime GUI screenshots (`F21`) remain separately operator-gated.
 
+   - **S10.3 / S10.3.1 Provider Lifecycle & Transaction Safety (`feat/s10.3-provider-lifecycle`, PR #9, Issue #8)**: Resolved `R19`–`R24`: replaced redacted-export rollback with `0600` vault file backup/restore; replaced destructive `add-provider` reconstruction with field-level `import-config --mode merge` preserving all custom model/provider metadata; removed automatic `doctor` probes in favor of local `sync-antigravity` + `export-config` validation and gated `test-connectivity --confirm-live-probe`; added `updatedAt` concurrency conflict detection and routing-reference guards before `remove`; restricted `rotate-key`/`refresh-models` to `openai-compatible` + `bearer` (deferring native/OAuth/keyless to `S10.4`); and verified with realistic `R24` tests + isolated `agy-byom v1.6.1` contract test.
+
 ## Next Owner & Engineering Actions
 
-- **(WP04 / `F21` Live Acceptance)**: Run the isolated `openrouter-wp04` (`google/gemma-4-26b-a4b-it:free`) terminal verification, restart Antigravity, and record sanitized `PASS`/`FAIL` + model-picker screenshot evidence.
-- **(S10.3 Next Engineering Sprint)**: Begin `S10.3` (Provider Lifecycle & Credential Management) with an upstream `agy-byom v1.6.1` capability audit under a genuine GitHub issue and focused PR, preserving existing production website stability (see `docs/product-roadmap.md`).
-- Review PR #7 (`feat/ui-codeblock-stepper-polish`) separately (remains on **HOLD**).
-- Keep Marketplace submission (`S11`) on **HOLD** until authorization and owner contact details are provided.
+- **(S10.3 PR Review)**: Review and authorize merge of the S10.3 PR once 3-OS `Runtime CI` + `Gitleaks` pass.
+- **(WP04 / `F21` Live Acceptance)**: Independently run the isolated `openrouter-wp04` (`google/gemma-4-26b-a4b-it:free`) terminal verification, restart Antigravity, and record sanitized `PASS`/`FAIL` + model-picker screenshot evidence.
+- **(S10.4 Next)**: Dynamic provider registry & local runtime discovery (`detect-local`), followed by `S10.5` free-first resilience.
+- Keep PR #7 (`feat/ui-codeblock-stepper-polish`) and Marketplace submission (`S11`) on **HOLD**.
