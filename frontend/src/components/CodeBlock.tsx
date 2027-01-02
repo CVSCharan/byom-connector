@@ -15,7 +15,7 @@ export function CodeBlock({
         <span className="font-mono text-xs text-zinc-400">{filename ?? "terminal"}</span>
         {copy ? <CopyButton text={code} /> : null}
       </div>
-      <pre className="overflow-hidden p-4 text-[13px] leading-relaxed text-zinc-200 min-w-0">
+      <pre className="p-4 text-[13px] leading-relaxed text-zinc-200 min-w-0">
         <code>{code}</code>
       </pre>
     </div>

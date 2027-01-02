@@ -20,15 +20,12 @@ export const metadata: Metadata = {
     template: "%s | BYOM Connector",
   },
   description:
-    "A portable, zero-secret Antigravity plugin that connects any OpenAI-compatible /v1 provider (Base URL + API key) to Google Antigravity via agy-byom. Verify models, test tool-calling, and sync them to the model picker.",
+    "Use your preferred AI models in Google Antigravity. Connect any OpenAI-compatible /v1 endpoint via agy-byom, verify streaming and tool-calling, and sync models locally.",
   metadataBase: new URL("https://byom-connector.charan-cvs.dev"),
-  icons: {
-    icon: "/favicon.ico",
-  },
   openGraph: {
     title: "BYOM Connector — Your models. Your keys. Your rules. | cvsthra",
     description:
-      "Connect any OpenAI-compatible /v1 provider to Google Antigravity. Zero-secret, portable, model-verified.",
+      "Connect your OpenAI-compatible /v1 endpoint to Google Antigravity. Local credentials, capability filtering, and agy-byom verification.",
     url: "https://byom-connector.charan-cvs.dev",
     siteName: "BYOM Connector",
     locale: "en_US",
@@ -38,7 +35,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "BYOM Connector — Your models. Your keys. Your rules. | cvsthra",
     description:
-      "Connect any OpenAI-compatible /v1 provider to Google Antigravity. Zero-secret, portable, model-verified.",
+      "Connect your OpenAI-compatible /v1 endpoint to Google Antigravity. Local credentials, capability filtering, and agy-byom verification.",
   },
   robots: {
     index: true,
@@ -63,7 +60,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       data-theme="dark"
     >
-      <body className="flex min-h-full flex-col bg-[var(--bg)] text-[var(--fg)]">{children}</body>
+      <body className="flex min-h-full flex-col bg-[var(--color-canvas)] text-[var(--color-ink)]">
+        {children}
+      </body>
     </html>
   );
 }

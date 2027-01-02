@@ -7,14 +7,14 @@ import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
 export const metadata: Metadata = {
   title: "BYOM Connector — Your models. Your keys. Your rules. | cvsthra",
   description:
-    "A portable, zero-secret Antigravity plugin by cvsthra that connects any OpenAI-compatible /v1 provider to Google Antigravity via agy-byom. Verify models, test tool-calling, and sync them to the model picker.",
+    "Use your preferred AI models in Google Antigravity. Connect any OpenAI-compatible /v1 endpoint via agy-byom, verify streaming and tool-calling, and sync models locally.",
   alternates: {
     canonical: "https://byom-connector.charan-cvs.dev",
   },
   openGraph: {
     title: "BYOM Connector — Your models. Your keys. Your rules. | cvsthra",
     description:
-      "Connect any OpenAI-compatible /v1 provider to Google Antigravity. Zero-secret, portable, model-verified.",
+      "Connect your OpenAI-compatible /v1 endpoint to Google Antigravity. Local credentials, capability filtering, and agy-byom verification.",
     url: "https://byom-connector.charan-cvs.dev",
     siteName: "BYOM Connector",
     locale: "en_US",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "BYOM Connector — Your models. Your keys. Your rules. | cvsthra",
     description:
-      "Connect any OpenAI-compatible /v1 provider to Google Antigravity. Zero-secret, portable, model-verified.",
+      "Connect your OpenAI-compatible /v1 endpoint to Google Antigravity. Local credentials, capability filtering, and agy-byom verification.",
   },
 };
 
@@ -56,20 +56,20 @@ const ARCH_STEPS = [
 
 const FEATURES = [
   {
-    title: "Zero-secret plugin",
-    body: "No API keys live in plugin files. Keys travel through environment variables passed to agy-byom.",
+    title: "Local credentials only",
+    body: "The plugin stores no API keys or .env files. Your key stays in your shell environment and passes directly to agy-byom.",
   },
   {
-    title: "Capability-aware discovery",
-    body: "Models are filtered on streaming and tool-selection capabilities so broken endpoints don't pollute your picker.",
+    title: "Capability-filtered discovery",
+    body: "Queries GET /models and skips entries flagged streaming: false or tool_selection_only: true before syncing.",
   },
   {
-    title: "Cross-platform setup",
-    body: "First-class macOS/Linux bash and Windows PowerShell setup scripts, plus an agent-driven workflow via SKILL.md.",
+    title: "macOS, Linux & Windows",
+    body: "Includes bash and PowerShell setup scripts plus a SKILL.md workflow you can trigger directly inside Antigravity.",
   },
   {
-    title: "Verification built in",
-    body: "agy-byom doctor, verify, and test-tools steps confirm gateway health and tool-calling before you rely on a model.",
+    title: "Built-in verification",
+    body: "Runs agy-byom doctor, verify, and test-tools so you know streaming and tool-calling work before switching models.",
   },
 ];
 
@@ -138,12 +138,11 @@ export default function Home() {
             </h1>
 
             <p className="mx-auto mb-10 max-w-2xl text-base text-zinc-400 sm:text-lg leading-relaxed">
-              BYOM Connector is a portable, zero-secret Antigravity plugin that connects any
-              OpenAI-compatible{" "}
+              Use your preferred AI models in Antigravity. Connect any OpenAI-compatible{" "}
               <code className="rounded bg-[var(--color-surface)] px-2 py-1.5 font-mono text-[0.875em] text-zinc-300">
                 /v1
               </code>{" "}
-              provider to Google Antigravity using{" "}
+              endpoint via{" "}
               <a
                 href="https://github.com/minhdevtry/agy-byom"
                 target="_blank"
@@ -152,7 +151,7 @@ export default function Home() {
               >
                 agy-byom
               </a>
-              .
+              , verify model compatibility, and start coding.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-6">
@@ -228,7 +227,7 @@ export default function Home() {
                 Capabilities
               </p>
               <h2 id="features-heading" className="text-3xl font-bold tracking-tight text-[var(--color-ink)] sm:text-4xl">
-                Engineered for the basics, done right
+                Connect your provider. Verify your models. Start building.
               </h2>
             </header>
 
@@ -327,36 +326,86 @@ export default function Home() {
           <div className="mx-auto max-w-6xl">
             <header className="mb-12 text-center">
               <p className="mb-2 font-mono text-xs uppercase tracking-widest text-violet-400">
-                Demonstration
+                Workflow
               </p>
               <h2 id="demo-heading" className="text-3xl font-bold tracking-tight text-[var(--color-ink)] sm:text-4xl">
                 Plugin in action
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-zinc-400 sm:text-base leading-relaxed">
-                The BYOM Connector workflow: connect your provider, discover compatible models,
-                verify capabilities, and sync to Antigravity.
+                Illustrative terminal walkthrough of{" "}
+                <code className="rounded bg-[var(--color-surface)] px-1.5 py-0.5 font-mono text-[0.875em] text-zinc-300">
+                  setup-byom.sh
+                </code>{" "}
+                discovering models, registering the endpoint with agy-byom, and checking gateway health.
               </p>
             </header>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 max-w-5xl mx-auto">
-              {[
-                { label: "Connect", icon: "🔌", desc: "Set provider Base URL + API key via env vars" },
-                { label: "Discover", icon: "🔍", desc: "Query /models endpoint, filter by capabilities" },
-                { label: "Verify", icon: "✅", desc: "Test streaming + tool-calling with agy-byom" },
-                { label: "Sync", icon: "🔄", desc: "Push compatible models to Antigravity picker" },
-              ].map((step, i) => (
-                <article
-                  key={step.label}
-                  className="relative rounded-2xl border border-zinc-800/50 bg-zinc-950/80 p-6 transition-colors hover:border-violet-500/30 min-w-0"
-                >
-                  <span className="absolute -top-3 left-4 bg-[var(--color-canvas)] border border-zinc-800/50 rounded-full px-3 py-1 text-sm font-mono text-violet-400">
-                    {i + 1}
-                  </span>
-                  <div className="text-4xl mb-3">{step.icon}</div>
-                  <h3 className="font-semibold text-zinc-400">{step.label}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-500">{step.desc}</p>
-                </article>
-              ))}
+            <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-12 items-start">
+              <div className="lg:col-span-7 min-w-0">
+                <div className="overflow-x-auto rounded-2xl border border-zinc-800/70 bg-[var(--color-panel)] shadow-lg shadow-black/30">
+                  <div className="flex items-center justify-between border-b border-zinc-800/60 bg-zinc-950/70 px-4 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" aria-hidden="true" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" aria-hidden="true" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" aria-hidden="true" />
+                      <span className="ml-2 font-mono text-xs text-zinc-400">
+                        setup-byom.sh — illustrative session
+                      </span>
+                    </div>
+                    <span className="font-mono text-[11px] text-cyan-400">127.0.0.1:24180</span>
+                  </div>
+                  <pre className="p-5 font-mono text-[13px] leading-relaxed text-zinc-300">
+                    <code>{`$ bash ~/.gemini/config/plugins/byom-connector/scripts/setup-byom.sh
+==> Checking https://api.example.com/v1/models...
+==> Filtered 3 streaming, tool-capable models (skipped 1 non-streaming)
+==> Registering provider "myprovider" via agy-byom add-provider...
+==> Syncing models to Antigravity (--unlock-orchestrator)...
+==> Running agy-byom doctor --json... OK
+==> Done! Restart Antigravity to see your synced models.
+
+$ agy-byom test-tools --provider myprovider --model <model-id> --json
+{ "status": "ok", "streaming": true, "tool_calling": true }`}</code>
+                  </pre>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 grid gap-3 min-w-0">
+                {[
+                  {
+                    step: "01",
+                    title: "Read credentials from env",
+                    desc: "PROVIDER_BASE_URL and PROVIDER_API_KEY stay in your shell; nothing is written to the plugin directory.",
+                  },
+                  {
+                    step: "02",
+                    title: "Filter /models response",
+                    desc: "Excludes entries with streaming: false or tool_selection_only: true before registration.",
+                  },
+                  {
+                    step: "03",
+                    title: "Register & unlock Orchestrator",
+                    desc: "Calls agy-byom add-provider --api-key-env and agy-byom sync-antigravity.",
+                  },
+                  {
+                    step: "04",
+                    title: "Verify before using",
+                    desc: "agy-byom doctor and test-tools confirm gateway health and tool-calling behavior.",
+                  },
+                ].map((item) => (
+                  <article
+                    key={item.step}
+                    className="rounded-xl border border-zinc-800/60 bg-zinc-950/80 p-4 transition-colors hover:border-violet-500/30 min-w-0"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono text-xs font-semibold text-violet-400">
+                        {item.step}
+                      </span>
+                      <h3 className="text-sm font-semibold text-zinc-200">{item.title}</h3>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{item.desc}</p>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </section>
