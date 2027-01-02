@@ -14,12 +14,11 @@
    - Added `tests/runtime/test-setup.mjs` + mock `agy-byom` fixtures (`tests/runtime/fixtures/`) and `.github/workflows/runtime-ci.yml` (`ubuntu-latest` + `windows-latest`).
    - Verified `bash -n scripts/setup-byom.sh` and `node tests/runtime/test-setup.mjs` locally on `darwin` (`ALL RUNTIME INTEGRATION TESTS PASSED`).
    - **S10.1 Closure**: Resolved `R08`–`R15` (doctor JSON health validation, downstream output redaction, input/model ID validation, version floor `>= 1.6.0` across scripts & `SKILL.md`, stateful repeated-setup & partial-failure tests, and `ubuntu-latest` / `windows-latest` / `macos-latest` Runtime CI + Gitleaks).
-   - **S10.2 Remediation**: Resolved `R16`–`R18` (removed raw API key from child-process `argv` in `setup-byom.sh`, enforced positive `doctor --json` schema validation requiring `ok === true`, `validationOk === true`, and `antigravity.inSync === true`, enforced exit-code check + redacted diagnostics on `agy-byom --version`, narrowed `.gitleaks.toml` allowlist to exact finding fingerprint, routed `skills/byom-connector/SKILL.md` through hardened scripts without pasting keys into chat, distinguished individually qualified `1.6.1` vs accepted `>= 1.6.0` range in `docs/capability-matrix.md`, and added regression tests for `R16`–`R18` and partial-sync recovery).
-   - Real third-party provider qualification (WP04) remains pending operator-authorized credentials; `F21` remains an accepted runtime-evidence deferral.
+   - **S10.2 Final Remediation & Merge**: Resolved `R16`–`R18` and residual version-stdin / sanitized-diagnostic edge cases (`a5597d2` -> `fa133de`). PR #6 merged into `main` (`827e67c`), Issue #5 closed, and post-merge `Runtime CI` (`53271462496`) passed across `ubuntu-latest`, `windows-latest`, `macos-latest`, and `secret-scan`. S09 production website verified unaffected (`12/12` routes `HTTP 200`).
+   - **S10 Deterministic Engineering Qualification**: **Complete**. Live third-party provider qualification (`WP04`) and authentic runtime GUI screenshots (`F21`) remain separately operator-gated.
 
 ## Next Owner Actions
 
-- Review and authorize merge of PR #6 (`feat/s10-runtime-reliability`) once S10.2 `Runtime CI` (`ubuntu-latest`, `windows-latest`, `macos-latest`, `secret-scan`) passes.
-- Keep PR #7 (`feat/ui-codeblock-stepper-polish`) separate and on **HOLD** for independent visual/accessibility review.
-- (Optional WP04) Supply an operator-authorized free `/v1` endpoint/key if you want live `agy-byom test-tools` execution recorded.
-- Keep Marketplace submission on **HOLD** until S11 authorization.
+- (WP04 / `F21`) When ready for live-runtime acceptance, supply an operator-authorized free `/v1` endpoint/key and capture sanitized `agy-byom test-tools` + Antigravity model picker evidence.
+- Review PR #7 (`feat/ui-codeblock-stepper-polish`) separately (remains on **HOLD**).
+- Keep Marketplace submission on **HOLD** until S11 authorization and owner contact details are provided.

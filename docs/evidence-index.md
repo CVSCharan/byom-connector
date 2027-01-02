@@ -1,9 +1,10 @@
 # Evidence Index
 
-## S10.2 Runtime Reliability Qualification (`feat/s10-runtime-reliability`, PR #6)
+## S10 Post-Merge `main` Qualification (`main` @ `827e67c`, PR #6 Merged, Issue #5 Closed)
 
-- **Verified Code & Test Head (`a5597d2`)**: [Run 53270839721](https://github.com/CVSCharan/byom-connector/actions/runs/53270839721) — **PASS** (`secret-scan`, `ubuntu-latest`, `windows-latest`, `macos-latest`), plus Vercel Preview checks.
-- **Local Qualification (`darwin`)**: `bash -n scripts/setup-byom.sh && node tests/runtime/test-setup.mjs` — **PASS** (`ALL S10.2 RUNTIME INTEGRATION TESTS PASSED on darwin`), covering `R01`–`R18` including version-output stdin parsing (`R16` residual), sanitized fixed doctor diagnostics (`R09` residual), child-process `argv` inspection (`R16`), positive `agy-byom doctor --json` schema validation rejecting `{}` and missing `antigravity` (`R17`), non-zero `agy-byom --version` exit-code rejection (`R18`), and partial-sync failure followed by stateful recovery preserving unrelated providers.
+- **Post-Merge `main` Runtime CI (`827e67c`)**: [Run 53271462496](https://github.com/CVSCharan/byom-connector/actions/runs/53271462496) — **PASS** (`secret-scan` 8s, `ubuntu-latest` 17s, `windows-latest` 35s, `macos-latest` 25s).
+- **S09 Production Website (`https://byom-connector.charan-cvs.dev`)**: Verified unaffected — all 12 production routes returned `HTTP 200` post-merge.
+- **S10.2 PR #6 Verified Code Head (`a5597d2`, final PR head `fa133de`)**: [Run 53270839721](https://github.com/CVSCharan/byom-connector/actions/runs/53270839721) — **PASS** (`secret-scan`, `ubuntu-latest`, `windows-latest`, `macos-latest`, Vercel), plus local `darwin` pass (`ALL S10.2 RUNTIME INTEGRATION TESTS PASSED on darwin`).
 - **Earlier S10.2 / S10.1 Checkpoints**: [Run 53269866261](https://github.com/CVSCharan/byom-connector/actions/runs/53269866261) (`f2c1aa6` — **PASS**), [Run 53231454915](https://github.com/CVSCharan/byom-connector/actions/runs/53231454915) (`ecbc34a` — **PASS**).
 - **WP04 (Live third-party provider)** & **`F21` (Live Antigravity GUI picker screenshot)**: Operator-gated deferrals (no live credentials or GUI session exercised).
 
