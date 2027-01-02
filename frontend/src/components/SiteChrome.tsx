@@ -40,7 +40,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         />
       </svg>
       {!compact && (
-        <span className="text-sm font-semibold tracking-tight text-zinc-100">
+        <span className="text-xs sm:text-sm font-semibold tracking-tight text-zinc-100 whitespace-nowrap">
           BYOM Connector
           <span className="ml-2 hidden font-mono text-[10px] font-normal text-zinc-400 sm:inline">
             by cvsthra
@@ -54,10 +54,10 @@ export function Logo({ compact = false }: { compact?: boolean }) {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-800/50 bg-zinc-950/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-5">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-1.5 px-3 sm:px-5">
         <Logo />
-        <nav className="flex items-center gap-1 sm:gap-1.5 text-sm text-zinc-300" aria-label="Primary">
-          <Link href="/docs" className="rounded-md px-2.5 py-1.5 transition-colors hover:bg-zinc-800/50 hover:text-zinc-100 sm:px-3">
+        <nav className="flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm text-zinc-300" aria-label="Primary">
+          <Link href="/docs" className="rounded-md px-2 py-1.5 transition-colors hover:bg-zinc-800/50 hover:text-zinc-100 sm:px-3">
             Docs
           </Link>
           <Link href="/docs/getting-started" className="hidden rounded-md px-3 py-1.5 transition-colors hover:bg-zinc-800/50 hover:text-zinc-100 sm:block">
@@ -76,7 +76,7 @@ export function SiteHeader() {
           </a>
           <Link
             href="/docs/getting-started"
-            className="ml-1 sm:ml-2 whitespace-nowrap rounded-lg bg-violet-600 px-3 py-1.5 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-violet-700"
+            className="ml-0.5 sm:ml-2 whitespace-nowrap rounded-lg bg-violet-600 px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-violet-700"
           >
             Get started
           </Link>

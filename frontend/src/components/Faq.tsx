@@ -21,7 +21,11 @@ const FAQ = [
   },
   {
     q: "Where are my API keys stored?",
-    a: "The plugin itself never persists keys. Keys are passed to agy-byom via an environment variable (--api-key-env) and stored by agy-byom in its local configuration on your machine. Do not commit keys or .env files.",
+    a: "The plugin repository never stores keys. Your key is passed to agy-byom via an environment variable (--api-key-env) and stored locally by agy-byom on your machine. Do not commit keys or .env files.",
+  },
+  {
+    q: "How do I recover from errors or uninstall?",
+    a: "Run agy-byom doctor to check gateway health, agy-byom test-tools to verify a model, or agy-byom sync-antigravity --remove to remove all synced models. Then delete ~/.gemini/config/plugins/byom-connector if uninstalling.",
   },
 ];
 
