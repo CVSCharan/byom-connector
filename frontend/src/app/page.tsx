@@ -195,7 +195,7 @@ export default function Home() {
 ==> Running agy-byom doctor --json... OK
 ==> Done! Restart Antigravity to load your synced models.
 
-$ agy-byom test-tools --provider myprovider --model <model-id> --json
+$ agy-byom test-tools --provider "myprovider" --model "<model-id>" --json
 { "status": "ok", "streaming": true, "tool_calling": true }`}</code>
                 </pre>
               </div>

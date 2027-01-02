@@ -71,8 +71,8 @@ export default function ProvidersPage() {
               {[
                 ["Check gateway & Antigravity sync", "agy-byom doctor"],
                 ["Verify models appear in picker", "agy-byom verify"],
-                ["Test tool-calling on a model", "agy-byom test-tools --provider <id> --model <model> --json"],
-                ["Hide a problematic model", "agy-byom settings --hide <provider>/<model> --sync"],
+                ["Test tool-calling on a model", 'agy-byom test-tools --provider "<id>" --model "<model>" --json'],
+                ["Hide a problematic model", 'agy-byom settings --hide "<provider>/<model>" --sync'],
                 ["Open BYOM Studio web UI", "Open http://127.0.0.1:24180/studio"],
                 ["Remove all BYOM sync entries", "agy-byom sync-antigravity --remove"],
               ].map(([task, cmd]) => (

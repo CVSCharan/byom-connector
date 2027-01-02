@@ -80,17 +80,47 @@ test.describe("Homepage specific", () => {
     await expect(githubBtn).toBeVisible();
   });
 
-  test("Guided installation workspace switches OS and steps", async ({ page }) => {
+  test("Guided installation workspace starts at Prerequisites, supports arrow-key OS tabs, steps, wrap toggle, and advanced panels", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
 
+    // F16: Starts at Prerequisites
+    await expect(page.locator("#install")).toContainText("Step 1 of 4");
+    await expect(page.locator("#install")).toContainText("Check prerequisites before installing");
+
+    // F15: OS tabs support ArrowRight / ArrowLeft keyboard navigation
+    const unixTab = page.getByRole("tab", { name: "macOS / Linux" });
     const winTab = page.getByRole("tab", { name: "Windows" });
-    await winTab.click();
+    await unixTab.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(winTab).toBeFocused();
     await expect(winTab).toHaveAttribute("aria-selected", "true");
+
+    // Step through Next step -> Install -> Connect -> Verify & restart
+    const nextBtn = page.getByRole("button", { name: "Next step →" });
+    await nextBtn.click();
     await expect(page.locator("#install")).toContainText("USERPROFILE");
 
-    const verifyStep = page.getByRole("button", { name: /Verify & restart/i });
-    await verifyStep.click();
+    // F18: Wrap toggle preserves exact clipboard contents
+    const wrapBtn = page.locator("#install").getByRole("button", { name: "Wrap" }).first();
+    await wrapBtn.click();
+    await expect(page.locator("#install").getByRole("button", { name: "Unwrap" }).first()).toBeVisible();
+
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.locator("#install").getByRole("button", { name: "Copy command" }).first().click();
+    const copiedClone = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copiedClone).toContain('git clone "https://github.com/CVSCharan/byom-connector.git"');
+
+    // Step to Verify & restart and expand separate Advanced & Uninstall blocks (F19)
+    await nextBtn.click();
+    await nextBtn.click();
     await expect(page.locator("#install")).toContainText("Restart Antigravity completely");
+    await page.getByRole("button", { name: /Show advanced & uninstall/i }).click();
+    await expect(page.locator("#install")).toContainText('agy-byom settings --hide "<provider>/<model>" --sync');
+    await expect(page.locator("#install")).toContainText("agy-byom sync-antigravity --remove");
+
+    // Previous button navigates back
+    await page.getByRole("button", { name: "← Previous" }).click();
+    await expect(page.locator("#install")).toContainText("Step 3 of 4");
   });
 });
 
