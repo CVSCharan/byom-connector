@@ -45,16 +45,16 @@ function Invoke-NativeCapture {
 
 function Assert-AgyVersion {
   $verRaw = (& agy-byom --version 2>&1 | Out-String)
+  if ($LASTEXITCODE -ne 0) {
+    throw "agy-byom --version exited non-zero: exit code $LASTEXITCODE"
+  }
   if ($verRaw -notmatch '(\d+)\.(\d+)\.(\d+)') {
-    throw "Unable to parse agy-byom version: $(Format-Redacted $verRaw)"
+    throw "Unable to parse agy-byom version."
   }
   $cur = [Version]::new([int]$Matches[1], [int]$Matches[2], [int]$Matches[3])
   $req = [Version]::new($MinVersion)
   if ($cur.Major -ne $req.Major -or $cur -lt $req) {
     throw "Unsupported agy-byom version ($cur). Expected >= $MinVersion (1.x)."
-  }
-  if ($LASTEXITCODE -ne 0) {
-    throw "agy-byom --version exited non-zero: exit code $LASTEXITCODE"
   }
 }
 
@@ -156,8 +156,8 @@ try {
       $obj = $obj.$part
     }
   }
-  if ($doctorJson.ok -ne $true -or $doctorJson.validationOk -ne $true -or $doctorJson.antigravity.inSync -ne $true) {
-    throw "agy-byom doctor reported unhealthy state (ok=$($doctorJson.ok), validationOk=$($doctorJson.validationOk), inSync=$($doctorJson.antigravity.inSync))"
+  if ($doctorJson.ok -isnot [bool] -or $doctorJson.ok -ne $true -or $doctorJson.validationOk -isnot [bool] -or $doctorJson.validationOk -ne $true -or $doctorJson.antigravity.inSync -isnot [bool] -or $doctorJson.antigravity.inSync -ne $true) {
+    throw "agy-byom doctor reported unhealthy or invalid state (ok, validationOk, and antigravity.inSync must be boolean true)."
   }
 } finally {
   Remove-Item Env:BYOM_PROVIDER_KEY -ErrorAction SilentlyContinue

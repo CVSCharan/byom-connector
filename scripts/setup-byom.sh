@@ -49,11 +49,13 @@ process.stdout.write(text);
 check_agy_version() {
   local ver_raw
   if ! ver_raw="$(agy-byom --version 2>&1)"; then
-    echo "agy-byom --version failed: $(printf '%s' "$ver_raw" | redact_output)" >&2
+    echo "agy-byom --version failed (non-zero exit)." >&2
     exit 1
   fi
-  if ! node -e '
-const [raw, minVer] = process.argv.slice(1);
+  if ! printf '%s' "$ver_raw" | node -e '
+const fs = require("fs");
+const raw = fs.readFileSync(0, "utf8");
+const minVer = process.argv[1];
 const m = raw.match(/(\d+)\.(\d+)\.(\d+)/);
 if (!m) process.exit(1);
 const cur = m.slice(1, 4).map(Number);
@@ -64,8 +66,8 @@ for (let i = 0; i < 3; i++) {
   if (cur[i] < req[i]) process.exit(1);
 }
 process.exit(0);
-' "$ver_raw" "$BYOM_MIN_VERSION"; then
-    echo "Unsupported agy-byom version ($(printf '%s' "$ver_raw" | redact_output)). Expected >= ${BYOM_MIN_VERSION} (1.x)." >&2
+' "$BYOM_MIN_VERSION"; then
+    echo "Unsupported agy-byom version. Expected >= ${BYOM_MIN_VERSION} (1.x)." >&2
     exit 1
   fi
 }
@@ -213,7 +215,7 @@ for (const key of required) {
   }
 }
 if (d.ok !== true || d.validationOk !== true || d.antigravity?.inSync !== true) {
-  console.error("agy-byom doctor reported unhealthy state (ok=" + d.ok + ", validationOk=" + d.validationOk + ", inSync=" + d.antigravity?.inSync + ").");
+  console.error("agy-byom doctor reported unhealthy or invalid state (ok, validationOk, and antigravity.inSync must be boolean true).");
   process.exit(1);
 }
 process.exit(0);

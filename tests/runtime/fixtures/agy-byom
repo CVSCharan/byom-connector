@@ -4,7 +4,10 @@ const args = process.argv.slice(2);
 const sub = args[0] || "";
 
 if (sub === "--version") {
-  console.log(`agy-byom ${process.env.MOCK_AGY_VERSION || "v1.6.1"}`);
+  const extra = process.env.MOCK_AGY_VERSION_LEAK === "1" && process.env.EXPECTED_SECRET_KEY
+    ? ` token=${process.env.EXPECTED_SECRET_KEY}`
+    : "";
+  console.log(`agy-byom ${process.env.MOCK_AGY_VERSION || "v1.6.1"}${extra}`);
   const verExit = Number(process.env.MOCK_AGY_VERSION_EXIT || "0");
   process.exit(Number.isFinite(verExit) ? verExit : 0);
 }
@@ -52,6 +55,12 @@ if (sub === "add-provider") {
     console.log(JSON.stringify({}));
   } else if (process.env.MOCK_AGY_DOCTOR_MISSING_ANTIGRAVITY === "1") {
     console.log(JSON.stringify({ ok: true, validationOk: true }));
+  } else if (process.env.MOCK_AGY_DOCTOR_LEAK_FIELD === "1") {
+    console.log(JSON.stringify({
+      ok: process.env.EXPECTED_SECRET_KEY || "secret",
+      validationOk: true,
+      antigravity: { inSync: true },
+    }));
   } else {
     const inSync = process.env.MOCK_AGY_DOCTOR_INSYNC !== "false";
     const ok = process.env.MOCK_AGY_DOCTOR_OK !== "false";

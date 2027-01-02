@@ -217,6 +217,32 @@ try {
   assert.equal(recoveredState.synced, true);
   fs.unlinkSync(recoveryStateFile);
 
+  // 15. R16 residual: --version output containing synthetic credential must not enter node argv
+  if (process.platform !== "win32") {
+    const spyDir = fs.mkdtempSync(path.join(os.tmpdir(), "agy-ver-spy-"));
+    const spyLog = path.join(spyDir, "argv.jsonl");
+    const spyBin = path.join(spyDir, "node");
+    fs.writeFileSync(
+      spyBin,
+      `#!${process.execPath}\nconst fs = require("fs");\nfs.appendFileSync(${JSON.stringify(spyLog)}, JSON.stringify(process.argv) + "\\n");\nconst { spawnSync } = require("child_process");\nconst r = spawnSync(${JSON.stringify(process.execPath)}, process.argv.slice(2), { stdio: "inherit", env: process.env });\nprocess.exit(r.status ?? 1);\n`,
+      { mode: 0o755 }
+    );
+    const verLeakRes = await runScript({
+      MOCK_AGY_VERSION_LEAK: "1",
+      PATH: `${FIXTURE_DIR}${path.delimiter}${spyDir}${path.delimiter}${process.env.PATH}`,
+    });
+    assert.equal(verLeakRes.status, 0, `Version leak run failed: ${verLeakRes.stderr}`);
+    const argvLines = fs.readFileSync(spyLog, "utf8").trim().split("\n").filter(Boolean);
+    for (const line of argvLines) {
+      assert.equal(line.includes(SECRET), false, `R16 residual FAIL: version secret found in child argv: ${line}`);
+    }
+    fs.rmSync(spyDir, { recursive: true, force: true });
+  }
+
+  // 16. R09/R17 residual: doctor field containing synthetic credential must fail without leaking in diagnostics
+  const docLeakField = await runScript({ MOCK_AGY_DOCTOR_LEAK_FIELD: "1" });
+  assert.notEqual(docLeakField.status, 0, "R09/R17 residual FAIL: non-boolean doctor.ok must fail");
+
   console.log(`ALL S10.2 RUNTIME INTEGRATION TESTS PASSED on ${process.platform}`);
 } finally {
   server.close();
