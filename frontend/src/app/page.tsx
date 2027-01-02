@@ -157,7 +157,7 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-6">
               <Link
                 href="/docs/getting-started"
-                className="inline-flex items-center gap-2.5 rounded-lg bg-violet-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet"
+                className="inline-flex items-center gap-2.5 rounded-lg bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet"
               >
                 Get started
               </Link>
@@ -181,7 +181,7 @@ export default function Home() {
               </a>
             </div>
 
-            <p className="mt-8 font-mono text-xs text-zinc-600">
+            <p className="mt-8 font-mono text-xs text-zinc-400">
               MIT licensed · No secrets committed · Community project, not affiliated with Google
             </p>
           </div>
@@ -210,8 +210,8 @@ export default function Home() {
                   className="rounded-2xl border border-zinc-800/50 bg-zinc-950/80 p-6 transition-colors hover:border-violet-500/30 group-hover:border-violet-500/40 min-w-0"
                 >
                   <span className="font-mono text-xs text-violet-400">{step.step}</span>
-                  <h3 className="mt-2 text-lg font-semibold text-zinc-400 group-hover:text-violet-400 transition-colors">{step.title}</h3>
-                  <p className="mb-4 mt-2 text-sm leading-relaxed text-zinc-500">{step.detail}</p>
+                  <h3 className="mt-2 text-lg font-semibold text-zinc-200 group-hover:text-violet-400 transition-colors">{step.title}</h3>
+                  <p className="mb-4 mt-2 text-sm leading-relaxed text-zinc-400">{step.detail}</p>
                   <CodeBlock code={step.code} filename="terminal" />
                 </article>
               ))}
@@ -237,8 +237,8 @@ export default function Home() {
                   key={f.title}
                   className="rounded-2xl border border-zinc-800/50 bg-zinc-950/80 p-6 transition-colors hover:border-cyan-500/30 group-hover:border-cyan-500/40 min-w-0"
                 >
-                  <h3 className="mb-2 font-semibold text-zinc-400 group-hover:text-cyan-400 transition-colors">{f.title}</h3>
-                  <p className="text-sm leading-relaxed text-zinc-500">{f.body}</p>
+                  <h3 className="mb-2 font-semibold text-zinc-200 group-hover:text-cyan-400 transition-colors">{f.title}</h3>
+                  <p className="text-sm leading-relaxed text-zinc-400">{f.body}</p>
                 </article>
               ))}
             </div>
@@ -271,15 +271,15 @@ export default function Home() {
                   key={p.name}
                   className="rounded-xl border border-zinc-800/50 bg-zinc-950/80 p-6 text-center min-w-0"
                 >
-                  <h3 className="font-semibold text-zinc-400">{p.name}</h3>
-                  <p className="mt-2 text-sm text-zinc-500">{p.detail}</p>
+                  <h3 className="font-semibold text-zinc-200">{p.name}</h3>
+                  <p className="mt-2 text-sm text-zinc-400">{p.detail}</p>
                 </article>
               ))}
             </div>
-            <p className="mt-6 text-center text-xs text-zinc-600">
+            <p className="mt-6 text-center text-xs text-zinc-400">
               No provider endorsements are implied. Verify your provider supports streaming +
               tool-calling with{" "}
-              <code className="rounded bg-[var(--color-surface)] px-1.5 py-0.5 font-mono text-zinc-400">
+              <code className="rounded bg-[var(--color-surface)] px-1.5 py-0.5 font-mono text-zinc-300">
                 agy-byom test-tools
               </code>
               .
@@ -342,7 +342,7 @@ export default function Home() {
 
             <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-12 items-start">
               <div className="lg:col-span-7 min-w-0">
-                <div className="overflow-x-auto rounded-2xl border border-zinc-800/70 bg-[var(--color-panel)] shadow-lg shadow-black/30">
+                <div className="overflow-x-auto rounded-2xl border border-violet-500/30 bg-[var(--color-panel)] shadow-xl shadow-violet-950/20">
                   <div className="flex items-center justify-between border-b border-zinc-800/60 bg-zinc-950/70 px-4 py-2.5">
                     <div className="flex items-center gap-2">
                       <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" aria-hidden="true" />
@@ -435,7 +435,7 @@ $ agy-byom test-tools --provider myprovider --model <model-id> --json
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-6">
               <Link
                 href="/docs/getting-started"
-                className="inline-flex items-center gap-2.5 rounded-lg bg-violet-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet"
+                className="inline-flex items-center gap-2.5 rounded-lg bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet"
               >
                 Get started
               </Link>

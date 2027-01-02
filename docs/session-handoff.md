@@ -1,23 +1,18 @@
 # Session Handoff
 
-## Completed in S07.3.R1
+## Completed in S08 (PR #2)
 
-1. **Defect Closure (`F08`–`F14`)**:
-   - `F08`/`F09`: Fixed `.github/workflows/frontend-ci.yml` (`frontend/package-lock.json` cache path, valid POSIX loop for `ROUTES`, bounded server readiness check with `trap` cleanup, enforced `secretlint` without `|| true`, and added Playwright + `actions/upload-artifact@v4`).
-   - `F10`/`F13`: Strengthened `frontend/e2e/screenshot.spec.ts` (real CTA navigation, FAQ expand + collapse assertions, clipboard verification, full-page screenshot capture + `fs.existsSync` check).
-   - `F11`: Removed `overflow-hidden` from `<pre>` in `frontend/src/components/CodeBlock.tsx` so long commands scroll cleanly inside `.overflow-x-auto`.
-   - `F12`: Completed `--color-canvas` / `--color-ink` token migration in `frontend/src/app/layout.tsx`.
-   - `F14`: Implemented the B-shaped bridge brand package (`assets/logo.svg`, `assets/banner.svg`, `frontend/src/app/icon.svg`, `frontend/src/app/apple-icon.svg`, `frontend/src/app/opengraph-image.tsx`, `frontend/public/assets/brand/*`, `frontend/public/favicon.svg`, and `SiteChrome.tsx` `Logo`).
-2. **Product Presentation & Humanizer Copy Pass**:
-   - Note: The `humanizer` skill is not installed in this session or marketplace, so equivalent editorial principles were applied manually.
-   - Replaced generic emoji cards in "Plugin in action" (`frontend/src/app/page.tsx`) with an illustrative `setup-byom.sh` terminal session and 4-step workflow breakdown.
-   - Humanized copy across `page.tsx`, `Faq.tsx`, `SiteChrome.tsx`, `layout.tsx`, `README.md`, and `docs/marketplace-submission.md`.
-3. **Verification**:
-   - `npm run lint`, `npx tsc --noEmit`, `npm run build` passed.
-   - `npx playwright test` passed **116/116** across all 4 viewports (`1920×1080`, `1440×900`, `768×1024`, `390×844`).
+1. **WCAG AA Accessibility Closure**:
+   - Upgraded violet CTA buttons (`SiteChrome.tsx`, `page.tsx`, `not-found.tsx`, `support/page.tsx`) from `bg-violet-500` (`4.40:1`) to `bg-violet-600 hover:bg-violet-700` (`> 5.7:1` base, `> 7.5:1` hover).
+   - Raised header brand attribution (`by cvsthra`), footer headings, and footer copy to `text-zinc-400`.
+   - Removed conflicting `aria-label="BYOM Connector home"` from non-compact `Logo` links in `SiteChrome.tsx`.
+   - Verified with S08 Lighthouse (`docs/evidence/S08/lighthouse/`): **100 / 100 / 100 / 100** on both Desktop and Mobile (`color-contrast` and `label-content-name-mismatch` both `PASS`).
+2. **Brand & Raster PNG Package**:
+   - Complete `128`, `180` (`apple-touch-icon.png`), `256`, `512`, `1024` px PNG exports rendered from `assets/logo.svg`.
+3. **Editorial Record**:
+   - Recorded explicitly in `docs/brand-guidelines.md` that the `humanizer` skill was not installed/executed and that copy refinement was a manual editorial humanization pass.
 
-## Next Actions
+## Remaining Owner-Only Actions
 
-- Verify remote GitHub Actions CI run on the PR (`fix/s07.2-defect-closure` -> `main`).
-- After CI passes and PR is merged, deploy the existing Vercel project `byom-connector-web` (root `frontend`) from the Vercel dashboard and verify `https://byom-connector.charan-cvs.dev`.
-- Keep Marketplace submission on **HOLD** until owner provides contact info and explicit authorization.
+- Authorize merge of **PR #2** into `main`, then verify post-merge CI and live production Lighthouse on `https://byom-connector.charan-cvs.dev`.
+- Supply Primary Contact Name/Email and Public Support URL, and authorize Marketplace submission (`docs/marketplace-submission.md`).

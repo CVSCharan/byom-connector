@@ -77,7 +77,7 @@ test.describe("Homepage specific", () => {
     // Go back and test GitHub link
     await page.goBack();
     await page.waitForLoadState("networkidle");
-    const githubBtn = page.locator('a[href="https://github.com/CVSCharan/byom-connector"]').first();
+    const githubBtn = page.locator('main a[href="https://github.com/CVSCharan/byom-connector"]').first();
     await expect(githubBtn).toBeVisible();
   });
 });
