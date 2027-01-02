@@ -45,5 +45,12 @@ export default defineConfig({
         viewport: { width: 390, height: 844 },
       },
     },
+    {
+      name: "mobile-320",
+      use: {
+        browserName: "chromium",
+        viewport: { width: 320, height: 640 },
+      },
+    },
   ],
 });

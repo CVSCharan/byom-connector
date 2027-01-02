@@ -66,19 +66,31 @@ test.describe("Homepage specific", () => {
 
   test("CTA buttons are visible and navigate correctly", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    
-    // Get Started button in hero
-    const getStartedBtn = page.locator('main a[href="/docs/getting-started"]').first();
-    await expect(getStartedBtn).toBeVisible();
-    await getStartedBtn.click();
+
+    // Primary hero CTA scrolls to #install; secondary CTA navigates to /docs/getting-started
+    const docsBtn = page.locator('main a[href="/docs/getting-started"]').first();
+    await expect(docsBtn).toBeVisible();
+    await docsBtn.click();
     await page.waitForLoadState("networkidle");
     await expect(page).toHaveURL(/.*docs\/getting-started/);
-    
-    // Go back and test GitHub link
+
     await page.goBack();
     await page.waitForLoadState("networkidle");
     const githubBtn = page.locator('main a[href="https://github.com/CVSCharan/byom-connector"]').first();
     await expect(githubBtn).toBeVisible();
+  });
+
+  test("Guided installation workspace switches OS and steps", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const winTab = page.getByRole("tab", { name: "Windows" });
+    await winTab.click();
+    await expect(winTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#install")).toContainText("USERPROFILE");
+
+    const verifyStep = page.getByRole("button", { name: /Verify & restart/i });
+    await verifyStep.click();
+    await expect(page.locator("#install")).toContainText("Restart Antigravity completely");
   });
 });
 
