@@ -50,6 +50,17 @@ bash ~/.gemini/config/plugins/byom-connector/scripts/setup-byom.sh
 
 Restart Antigravity completely after setup so the model picker loads your synced models.
 
+### Manage Existing Providers (`scripts/provider-lifecycle.*`)
+
+Use `scripts/provider-lifecycle.sh` (macOS/Linux) or `scripts/provider-lifecycle.ps1` (Windows) to list providers, inspect metadata, rotate API keys (pre-validated before saving, with rollback on failure), refresh/add/remove models, hide/unhide picker entries, or remove providers (`--confirm-remove`):
+
+```bash
+bash scripts/provider-lifecycle.sh list
+NEW_PROVIDER_API_KEY="YOUR_NEW_KEY" bash scripts/provider-lifecycle.sh rotate-key "<provider-id>"
+PROVIDER_API_KEY="YOUR_KEY" bash scripts/provider-lifecycle.sh refresh-models "<provider-id>"
+bash scripts/provider-lifecycle.sh remove "<provider-id>" --confirm-remove
+```
+
 ## Provider Compatibility
 
 BYOM Connector does not bundle or endorse specific providers. Any endpoint that exposes an OpenAI-compatible `/v1/models` and `/v1/chat/completions` interface with streaming and tool-calling can work. Always verify your endpoint with:
@@ -64,6 +75,8 @@ agy-byom test-tools --provider "<id>" --model "<model>" --json
 |-------|-------------|
 | [Getting Started](docs/getting-started.md) | Prerequisites, installation, and first-time setup |
 | [Connecting Providers](docs/providers.md) | Model discovery, filtering, and diagnostic commands |
+| [Capability Matrix](docs/capability-matrix.md) | Upstream, implemented, tested, and live-qualified capabilities |
+| [Product Roadmap](docs/product-roadmap.md) | Antigravity-first universal connector vision (`v1.0`–`v3.0`) |
 | [Deployment](docs/deploy.md) | Deploying the marketing website on Vercel |
 | [Marketplace](docs/marketplace-submission.md) | Antigravity Plugin Interest Form field values |
 

@@ -1,5 +1,11 @@
 # Evidence Index
 
+## S10.3 Provider Lifecycle & Multi-Provider Foundation (`feat/s10.3-provider-lifecycle`, Issue #8)
+
+- **Local Qualification (`darwin`)**: `bash -n scripts/setup-byom.sh && bash -n scripts/provider-lifecycle.sh && node tests/runtime/test-setup.mjs && node tests/runtime/test-lifecycle.mjs` — **PASS** (`ALL S10.2 RUNTIME INTEGRATION TESTS PASSED on darwin`, `ALL S10.3 PROVIDER LIFECYCLE TESTS PASSED on darwin`).
+- **Upstream Audit (`agy-byom v1.6.1`)**: Verified 34 presets (`agy-byom presets --json`), 5 API protocols, `detect-local`, `export-config`, `import-config`, `add-provider`, and `settings --hide/--unhide` (`docs/extensibility-architecture.md`).
+- **WP04 / `F21`**: Independently operator-gated (not executed in S10.3).
+
 ## S10 Post-Merge `main` Qualification (`main` @ `827e67c`, PR #6 Merged, Issue #5 Closed)
 
 - **Post-Merge `main` Runtime CI (`827e67c`)**: [Run 53271462496](https://github.com/CVSCharan/byom-connector/actions/runs/53271462496) — **PASS** (`secret-scan` 8s, `ubuntu-latest` 17s, `windows-latest` 35s, `macos-latest` 25s).

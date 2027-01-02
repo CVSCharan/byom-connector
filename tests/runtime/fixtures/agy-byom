@@ -39,13 +39,41 @@ if (stateFile && fs.existsSync(stateFile)) {
 }
 
 if (sub === "add-provider") {
-  const idIdx = args.indexOf("--id");
-  const modelIdx = args.indexOf("--model");
-  const id = idIdx >= 0 ? args[idIdx + 1] : "unknown";
-  const models = modelIdx >= 0 ? args[modelIdx + 1] : "";
-  state.providers[id] = { models };
+  const getArg = (flag) => {
+    const idx = args.indexOf(flag);
+    return idx >= 0 ? args[idx + 1] : undefined;
+  };
+  const id = getArg("--id") || "unknown";
+  state.providers[id] = {
+    id,
+    name: getArg("--name") || id,
+    api: getArg("--api") || "openai-compatible",
+    auth: getArg("--auth") || "bearer",
+    baseUrl: getArg("--base-url") || "",
+    models: getArg("--model") || "",
+  };
   if (stateFile) fs.writeFileSync(stateFile, JSON.stringify(state));
-  console.log(JSON.stringify({ ok: true, id, models }));
+  console.log(JSON.stringify({ ok: true, id, models: state.providers[id].models }));
+} else if (sub === "presets") {
+  console.log(JSON.stringify({ ok: true, presets: ["openrouter", "openai", "ollama"] }));
+} else if (sub === "export-config") {
+  console.log(JSON.stringify({ providers: state.providers || {} }));
+} else if (sub === "import-config") {
+  const fileIdx = args.indexOf("--file");
+  if (fileIdx >= 0 && fs.existsSync(args[fileIdx + 1])) {
+    const imported = JSON.parse(fs.readFileSync(args[fileIdx + 1], "utf8"));
+    state.providers = imported.providers || {};
+    if (stateFile) fs.writeFileSync(stateFile, JSON.stringify(state));
+  }
+  console.log(JSON.stringify({ ok: true }));
+} else if (sub === "settings") {
+  const hideIdx = args.indexOf("--hide");
+  const unhideIdx = args.indexOf("--unhide");
+  state.hidden = state.hidden || [];
+  if (hideIdx >= 0) state.hidden.push(args[hideIdx + 1]);
+  if (unhideIdx >= 0) state.hidden = state.hidden.filter((x) => x !== args[unhideIdx + 1]);
+  if (stateFile) fs.writeFileSync(stateFile, JSON.stringify(state));
+  console.log(JSON.stringify({ ok: true, hidden: state.hidden }));
 } else if (sub === "sync-antigravity") {
   state.synced = true;
   if (stateFile) fs.writeFileSync(stateFile, JSON.stringify(state));

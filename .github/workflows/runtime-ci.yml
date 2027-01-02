@@ -54,7 +54,7 @@ jobs:
 
       - name: Bash syntax check
         if: runner.os != 'Windows'
-        run: bash -n scripts/setup-byom.sh
+        run: bash -n scripts/setup-byom.sh && bash -n scripts/provider-lifecycle.sh
 
       - name: Run cross-platform runtime integration tests
-        run: node tests/runtime/test-setup.mjs
+        run: node tests/runtime/test-setup.mjs && node tests/runtime/test-lifecycle.mjs

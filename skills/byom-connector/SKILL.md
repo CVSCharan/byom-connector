@@ -47,3 +47,28 @@ OpenAI-compatible `/v1` endpoint to Google Antigravity.
 
 4. **Hand back**
    - Summarize the synced models (never echoing any credential) and tell the user to quit Antigravity completely and reopen it (or run `agy-byom restart-antigravity`) so the model picker loads the new models.
+
+## Provider Lifecycle & Diagnostics Workflows (`scripts/provider-lifecycle.*`)
+
+Route natural-language lifecycle requests through the hardened lifecycle scripts (`scripts/provider-lifecycle.sh` on macOS/Linux, `scripts/provider-lifecycle.ps1` on Windows) or read-only `agy-byom` MCP tools (`byom_status`, `byom_stats`, `byom_routes`, `byom_models`):
+
+- **"List my configured providers"** / **"List available presets"**:
+  - Run `bash scripts/provider-lifecycle.sh list` (or `presets`) — read-only, never prints secrets.
+- **"Update / rotate my provider API key"**:
+  - Instruct the user to export `NEW_PROVIDER_API_KEY` locally (never pasted in chat), then run `bash scripts/provider-lifecycle.sh rotate-key <provider-id>` (pre-validates against `/models`, preserves existing models/settings, and rolls back on failure).
+- **"Refresh available models"** / **"Add or remove models"**:
+  - Require explicit user confirmation for configuration mutations, then run `refresh-models <provider-id>`, `add-models <provider-id> <m1,m2>`, or `remove-models <provider-id> <m1,m2>`.
+- **"Hide / unhide / remove a provider"**:
+  - For picker visibility without deletion: `hide <provider-id/model-id>` or `unhide <provider-id/model-id>`.
+  - For provider removal: require explicit user confirmation and pass `--confirm-remove`: `remove <provider-id> --confirm-remove`.
+- **"Test provider connectivity"**:
+  - Run `agy-byom doctor --json` for gateway/sync health; require explicit user authorization before running live inference/tool-calling (`agy-byom test-tools --provider <id> --model <model> --json`).
+
+## Intelligent Error Triage (Never Rotate Keys on `429`/`502`/`503`)
+
+| HTTP / Gateway Signal | Likely Cause | Recommended Action |
+|-----------------------|--------------|--------------------|
+| `401` Unauthorized | Invalid, revoked, or expired API key | Pre-validate and rotate key (`rotate-key <id>`) |
+| `403` Forbidden | Insufficient permissions or account/region restriction | Check provider account permissions/tier; do not blindly rotate |
+| `429` Too Many Requests | Rate limit or concurrency cap | Back off, retry, or switch to an authorized free fallback |
+| `502` / `503` | Upstream gateway failure or temporary service overload | Check `byom_status` circuit breaker (`half-open`/`open`), wait for cooldown, or use an authorized fallback — **never rotate the API key automatically** |
