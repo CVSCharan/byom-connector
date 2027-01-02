@@ -66,19 +66,72 @@ test.describe("Homepage specific", () => {
 
   test("CTA buttons are visible and navigate correctly", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    
-    // Get Started button in hero
-    const getStartedBtn = page.locator('main a[href="/docs/getting-started"]').first();
-    await expect(getStartedBtn).toBeVisible();
-    await getStartedBtn.click();
+
+    // Primary hero CTA scrolls to #install; secondary CTA navigates to /docs/getting-started
+    const docsBtn = page.locator('main a[href="/docs/getting-started"]').first();
+    await expect(docsBtn).toBeVisible();
+    await docsBtn.click();
     await page.waitForLoadState("networkidle");
     await expect(page).toHaveURL(/.*docs\/getting-started/);
-    
-    // Go back and test GitHub link
+
     await page.goBack();
     await page.waitForLoadState("networkidle");
     const githubBtn = page.locator('main a[href="https://github.com/CVSCharan/byom-connector"]').first();
     await expect(githubBtn).toBeVisible();
+  });
+
+  test("Guided installation workspace starts at Prerequisites, supports arrow-key OS tabs, steps, wrap toggle, and advanced panels", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    // F16: Starts at Prerequisites
+    await expect(page.locator("#install")).toContainText("Step 1 of 4");
+    await expect(page.locator("#install")).toContainText("Check prerequisites before installing");
+
+    // F15: OS tabs support ArrowRight / ArrowLeft keyboard navigation
+    const unixTab = page.getByRole("tab", { name: "macOS / Linux" });
+    const winTab = page.getByRole("tab", { name: "Windows" });
+    const nextBtn = page.getByRole("button", { name: "Next step →" });
+
+    // Step to Install connector on macOS / Linux and test exact unwrapped + wrapped clipboard
+    await nextBtn.click();
+    const expectedUnixClone =
+      'git clone "https://github.com/CVSCharan/byom-connector.git" \\\n  "$HOME/.gemini/config/plugins/byom-connector"';
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.locator("#install").getByRole("button", { name: "Copy command" }).first().click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedUnixClone);
+
+    const wrapBtn = page.locator("#install").getByRole("button", { name: "Wrap" }).first();
+    await wrapBtn.click();
+    await expect(page.locator("#install").getByRole("button", { name: "Unwrap" }).first()).toBeVisible();
+    await page.locator("#install").getByRole("button", { name: "Copy command" }).first().click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedUnixClone);
+
+    // Switch to Windows via ArrowRight and test exact unwrapped + wrapped clipboard
+    await unixTab.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(winTab).toBeFocused();
+    await expect(winTab).toHaveAttribute("aria-selected", "true");
+
+    const expectedWinClone =
+      'git clone "https://github.com/CVSCharan/byom-connector.git" `\n  "$env:USERPROFILE\\.gemini\\config\\plugins\\byom-connector"';
+    await page.locator("#install").getByRole("button", { name: "Copy command" }).first().click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedWinClone);
+
+    await page.locator("#install").getByRole("button", { name: "Unwrap" }).first().click();
+    await page.locator("#install").getByRole("button", { name: "Copy command" }).first().click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedWinClone);
+
+    // Step to Verify & restart and expand separate Advanced & Uninstall blocks (F19)
+    await nextBtn.click();
+    await nextBtn.click();
+    await expect(page.locator("#install")).toContainText("Restart Antigravity completely");
+    await page.getByRole("button", { name: /Show advanced & uninstall/i }).click();
+    await expect(page.locator("#install")).toContainText('agy-byom settings --hide "<provider>/<model>" --sync');
+    await expect(page.locator("#install")).toContainText("agy-byom sync-antigravity --remove");
+
+    // Previous button navigates back
+    await page.getByRole("button", { name: "← Previous" }).click();
+    await expect(page.locator("#install")).toContainText("Step 3 of 4");
   });
 });
 
