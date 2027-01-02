@@ -1,49 +1,43 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="BYOM Connector by cvsthra — Your models. Your keys. Your rules." width="100%" />
+</p>
+
 # BYOM Connector
 
-> **Your models. Your keys. Your rules.**
+**Your models. Your keys. Your rules.**
 
-A portable, zero-secret Antigravity plugin that lets you connect **any** OpenAI-compatible `/v1` provider — Groq, OpenAI, Anthropic, Together, or a private endpoint — to Google Antigravity using [`agy-byom`](https://github.com/minhdevtry/agy-byom). Credentials stay local; no default-on data egress.
+Use your preferred AI models in Google Antigravity. BYOM Connector is an MIT-licensed, zero-secret Antigravity plugin by **cvsthra** that connects any OpenAI-compatible `/v1` endpoint (Base URL + API key) via [`agy-byom`](https://github.com/minhdevtry/agy-byom), verifies streaming and tool-calling, and syncs compatible models into the Antigravity model picker.
 
-## ✨ Features
+## What it does
 
-- **Zero-secret architecture** — Provider credentials never leave your machine
-- **Any `/v1` endpoint** — Groq, OpenAI, Together, LM Studio, Ollama, or custom providers
-- **Model capability detection** — Auto-detects tool-calling and streaming support
-- **Seamless Antigravity sync** — Synced models appear in the model picker instantly
-- **MIT licensed** — Fully open source, no vendor lock-in
+- **Local credentials only** — No API keys or `.env` files live in the plugin repository. Keys pass via environment variables (`--api-key-env`) to `agy-byom`.
+- **Capability-filtered discovery** — Queries `GET <BASE_URL>/models` and skips entries marked `streaming: false` or `tool_selection_only: true`.
+- **Cross-platform setup** — Includes macOS/Linux (`scripts/setup-byom.sh`) and Windows PowerShell (`scripts/setup-byom.ps1`) scripts, plus an agent-guided workflow in `skills/byom-connector/SKILL.md`.
+- **Verification built in** — Uses `agy-byom doctor`, `agy-byom verify`, and `agy-byom test-tools` to check gateway health and tool-calling before you rely on a model.
 
-## 🚀 Quick Install
+## Quick Install
 
 ### macOS / Linux
+
 ```bash
 git clone https://github.com/CVSCharan/byom-connector.git ~/.gemini/config/plugins/byom-connector
 ```
 
 ### Windows (PowerShell)
+
 ```powershell
 git clone https://github.com/CVSCharan/byom-connector.git "$env:USERPROFILE\.gemini\config\plugins\byom-connector"
 ```
 
-## 📖 Documentation
+## Connect a Provider
 
-| Guide | Description |
-|--------|-------------|
-| [Getting Started](docs/getting-started.md) | Prerequisites, installation, and first-time setup |
-| [Connecting Providers](docs/providers.md) | Adding any `/v1` endpoint, model filtering, and diagnostics |
-| [Deployment](docs/deploy.md) | Deploying the marketing website on Vercel |
-| [Marketplace](docs/marketplace-submission.md) | Antigravity Plugin Interest Form field values |
+### Via Antigravity
 
-## 🌐 Website
+Ask Antigravity:
 
-Live at **[byom-connector.charan-cvs.dev](https://byom-connector.charan-cvs.dev)**
-
-## 🛠️ Provider Configuration
-
-### Via Antigravity (recommended)
-Prompt:
 > Connect `https://your-provider.com/v1` with my API key using BYOM Connector.
 
-### Via environment variables
+### Via Shell Script
 
 ```bash
 export PROVIDER_BASE_URL="https://your-provider.com/v1"
@@ -54,27 +48,27 @@ export PROVIDER_NAME="My Provider"
 bash ~/.gemini/config/plugins/byom-connector/scripts/setup-byom.sh
 ```
 
-## ✅ Verified Providers
+Restart Antigravity completely after setup so the model picker loads your synced models.
 
-| Provider | Base URL | Models |
-|----------|----------|--------|
-| Groq | `https://api.groq.com/openai/v1` | llama-3.1, llama-3.3, mixtral-8x7b |
-| OpenAI | `https://api.openai.com/v1` | GPT-4, GPT-4o, gpt-4o-mini |
-| Together AI | `https://api.together.xyz/v1` | Llama 3, Qwen, DeepSeek |
-| Bansos | `https://bansos.gratis/v1` | GLM-5.4, Qwen series |
-| Custom / Private | Any `/v1` endpoint | Any OpenAI-compatible model |
+## Provider Compatibility
 
-## 📦 Technical Details
+BYOM Connector does not bundle or endorse specific providers. Any endpoint that exposes an OpenAI-compatible `/v1/models` and `/v1/chat/completions` interface with streaming and tool-calling can work. Always verify your endpoint with:
 
-- **License**: MIT
-- **Repository**: [CVSCharan/byom-connector](https://github.com/CVSCharan/byom-connector)
-- **Frontend CI**: GitHub Actions (ESLint, TypeScript, build validation)
-- **Frontend**: Next.js 16 + TypeScript + Tailwind CSS
+```bash
+agy-byom test-tools --provider <id> --model <model> --json
+```
 
-## 🤝 Contributing
+## Documentation
 
-Contributions welcome! Open an issue or submit a PR on [GitHub](https://github.com/CVSCharan/byom-connector).
+| Guide | Description |
+|-------|-------------|
+| [Getting Started](docs/getting-started.md) | Prerequisites, installation, and first-time setup |
+| [Connecting Providers](docs/providers.md) | Model discovery, filtering, and diagnostic commands |
+| [Deployment](docs/deploy.md) | Deploying the marketing website on Vercel |
+| [Marketplace](docs/marketplace-submission.md) | Antigravity Plugin Interest Form field values |
 
-## 📄 License
+Website: **[byom-connector.charan-cvs.dev](https://byom-connector.charan-cvs.dev)**
 
-[MIT](LICENSE)
+## License
+
+[MIT](LICENSE) — Independent community plugin by cvsthra, not affiliated with or endorsed by Google.

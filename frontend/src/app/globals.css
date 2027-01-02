@@ -4,56 +4,43 @@
   BYOM Connector — Premium Dark-First Design System
   Brand: cvsthra | Product: BYOM Connector
   Theme: Intentionally dark-first only — no light-mode toggle
+  Single semantic token system — no conflicting variable names
 */
 
 @theme inline {
-  /* Primary surfaces - intentionally dark and consistent */
+  /* Primary surfaces — single source of truth */
   --color-canvas: #08090D;
-  --color-panel: #0C0D12;  
+  --color-panel: #0C0D12;
   --color-surface: #18181B;
-  
-  /* Text hierarchy */
+
+  /* Text hierarchy — single source of truth */
   --color-ink: #F4F4F5;
   --color-ink-muted: #8D8FA9;
   --color-ink-dim: #64748B;
-  
-  /* Accents - consistent in both modes */
+
+  /* Accents */
   --color-violet: #8B5CF6;
   --color-cyan: #22D3EE;
-  
+
   /* Borders */
   --color-border: rgba(255, 255, 255, 0.08);
-  
+
   /* Fonts */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-/* CSS variables (renamed to avoid conflicts) */
-:root {
-  --color-bg-canvas: #08090D;
-  --color-bg-panel: #0C0D12;
-  --color-bg-surface: #18181B;
-  
-  --color-text-primary: #F4F4F5;
-  --color-text-secondary: #8D8FA9;
-  --color-text-muted: #64748B;
-  
-  --color-accent-violet: #8B5CF6;
-  --color-accent-cyan: #22D3EE;
-  --color-border-subtle: rgba(255, 255, 255, 0.08);
-}
+/* NO duplicate :root block — all tokens defined in @theme inline above */
 
-/* Dark-first theme only - no light-mode support to avoid conflicts */
+/* Dark-first theme — no light-mode support */
 html {
   scroll-behavior: smooth;
-  background: var(--color-bg-canvas);
 }
 
 body {
   font-family: var(--font-sans), system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-  background: var(--color-bg-canvas);
-  color: var(--color-text-primary);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
@@ -68,12 +55,11 @@ samp {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Aurora background - subtle, non-distracting */
+/* Aurora background — subtle, non-distracting */
 .aurora {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.4;
   background-image: 
     radial-gradient(ellipse 80% 60% at 20% 15%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
     radial-gradient(ellipse 60% 50% at 80% 80%, rgba(34, 211, 238, 0.06) 0%, transparent 50%);
@@ -91,7 +77,7 @@ samp {
 
 /* Focus visibility */
 :focus-visible {
-  outline: 2px solid var(--color-accent-violet);
+  outline: 2px solid var(--color-violet);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -129,7 +115,7 @@ samp {
   height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-bg-panel);
+  background: var(--color-panel);
 }
 ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.15);

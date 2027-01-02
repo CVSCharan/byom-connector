@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" fill="none">
+  <defs>
+    <linearGradient id="wc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="12" width="96" height="96" rx="22" fill="#08090D"/>
+  <rect x="30" y="32" width="14" height="56" rx="5" fill="url(#wc)"/>
+  <path d="M44 32 H64 A14 14 0 0 1 64 60 H44" stroke="url(#wc)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M44 60 H68 A14 14 0 0 1 68 88 H44" stroke="url(#wc)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M56 44 V76" stroke="#22D3EE" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/>
+  <text x="124" y="66" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="40" letter-spacing="-1" fill="#F4F4F5">BYOM</text>
+  <text x="252" y="66" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="40" letter-spacing="-1" fill="url(#wc)">Connector</text>
+  <text x="126" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#8D8FA9">by cvsthra</text>
+</svg>

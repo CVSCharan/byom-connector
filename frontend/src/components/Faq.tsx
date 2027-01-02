@@ -5,11 +5,11 @@ import { useState } from "react";
 const FAQ = [
   {
     q: "How do I install the plugin?",
-    a: "Clone the repository into your Antigravity plugins directory, then run the setup script with your provider credentials. Full steps are in the Getting Started guide.",
+    a: "Clone the repository into your Antigravity plugins directory, export PROVIDER_BASE_URL and PROVIDER_API_KEY, and run setup-byom.sh (macOS/Linux) or setup-byom.ps1 (Windows). See Getting Started for the exact commands.",
   },
   {
     q: "Can I use this on mobile?",
-    a: "Use is limited by where the agy-byom gateway runs: it is installed via a local shell and listens on 127.0.0.1:24180. A mobile device can only reach it if that gateway is running on a host reachable from the device (for example a reachable LAN host or a tunnel you configure yourself). No mobile support is claimed beyond that.",
+    a: "agy-byom runs via a local shell and listens on 127.0.0.1:24180. A mobile device can only reach it if you host the gateway on a machine accessible over your LAN or your own tunnel.",
   },
   {
     q: "Is this officially supported by Google?",

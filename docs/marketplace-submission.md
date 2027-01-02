@@ -23,7 +23,7 @@ https://forms.gle/2EX5RFYPoJe1UgxR9 with the following exact values.
 | 6 | **Primary Contact Email** | ⚠️ plugin author's email |
 | 7 | **Public-facing support email or helpdesk URL** | ⚠️ a support address/helpdesk URL end-users can reach (recommend a helpdesk URL on the site or a support inbox) |
 | 8 | **Plugin Information** (section heading) | — (no input) |
-| 9 | **Plugin Description** | `BYOM Connector is a portable, zero-secret Antigravity plugin that connects any OpenAI-compatible /v1 provider (Base URL + API key) to Google Antigravity via agy-byom. It verifies model capabilities and tool-calling, then syncs compatible models to the Antigravity model picker.` |
+| 9 | **Plugin Description** | `Connect your preferred OpenAI-compatible /v1 models to Google Antigravity via agy-byom. BYOM Connector keeps credentials in local environment variables, filters out non-streaming models, verifies tool-calling, and syncs compatible models to the picker.` |
 | 10 | **Documentation URL** | `https://github.com/CVSCharan/byom-connector` |
 | 11 | **Plugin Commitments** | Read and verify you comply with the three commitments (no default-on unscoped data egress; no overriding local customizations with remote instructions; no silent host changes or hidden behavior) |
 | 12 | **"I agree to the above commitments …"** | **Yes** (required; you must have authority to bind the company) |
