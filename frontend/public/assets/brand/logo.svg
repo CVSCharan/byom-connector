@@ -1,0 +1,29 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Canvas background -->
+  <rect width="256" height="256" rx="48" fill="#08090D"/>
+  
+  <!-- B-shaped bridge concept: Two vertical bars connected by a curved bridge -->
+  <defs>
+    <linearGradient id="violetToCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Left vertical bar (B stem) -->
+  <rect x="52" y="52" width="32" height="152" rx="16" fill="url(#violetToCyan)"/>
+  
+  <!-- Right vertical bar -->
+  <rect x="172" y="52" width="32" height="152" rx="16" fill="url(#violetToCyan)"/>
+  
+  <!-- Top bridge connector -->
+  <path d="M84 52 C84 36, 172 36, 172 52" stroke="url(#violetToCyan)" stroke-width="16" stroke-linecap="round" fill="none"/>
+  
+  <!-- Bottom bridge connector -->
+  <path d="M84 204 C84 220, 172 220, 172 204" stroke="url(#violetToCyan)" stroke-width="16" stroke-linecap="round" fill="none"/>
+  
+  <!-- Center data flow line -->
+  <path d="M128 70 L128 186" stroke="#22D3EE" stroke-width="4" stroke-dasharray="8 12" stroke-linecap="round">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.5s" repeatCount="indefinite"/>
+  </path>
+</svg>

@@ -3,17 +3,42 @@ import Link from "next/link";
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="group inline-flex items-center gap-2.5" aria-label="BYOM Connector home">
-      <svg viewBox="0 0 128 128" className="h-7 w-7" aria-hidden="true">
-        <rect x="12" y="12" width="104" height="104" rx="24" fill="#0F172A" />
-        <rect x="14" y="14" width="100" height="100" rx="22" stroke="#38BDF8" strokeWidth="4" fill="none" />
-        <path d="M40 46h28M40 64h48M40 82h28" stroke="#38BDF8" strokeWidth="8" strokeLinecap="round" />
-        <circle cx="84" cy="46" r="8" fill="#34D399" />
-        <circle cx="84" cy="82" r="8" fill="#34D399" />
+      <svg viewBox="0 0 256 256" className="h-7 w-7 shrink-0" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="navBridgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#8B5CF6" />
+            <stop offset="100%" stopColor="#22D3EE" />
+          </linearGradient>
+        </defs>
+        <rect width="256" height="256" rx="52" fill="#08090D" />
+        <rect x="0.5" y="0.5" width="255" height="255" rx="51.5" stroke="rgba(255,255,255,0.12)" />
+        <rect x="64" y="56" width="32" height="144" rx="10" fill="url(#navBridgeGrad)" />
+        <path
+          d="M96 56 H148 A36 36 0 0 1 148 128 H96"
+          stroke="url(#navBridgeGrad)"
+          strokeWidth="24"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M96 128 H156 A36 36 0 0 1 156 200 H96"
+          stroke="url(#navBridgeGrad)"
+          strokeWidth="24"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M128 84 V172"
+          stroke="#22D3EE"
+          strokeWidth="6"
+          strokeDasharray="6 10"
+          strokeLinecap="round"
+        />
       </svg>
       {!compact && (
-        <span className="text-sm font-semibold tracking-tight text-zinc-200">
+        <span className="text-sm font-semibold tracking-tight text-zinc-100">
           BYOM Connector
-          <span className="ml-2 hidden font-mono text-[10px] font-normal text-zinc-600 sm:inline">
+          <span className="ml-2 hidden font-mono text-[10px] font-normal text-zinc-500 sm:inline">
             by cvsthra
           </span>
         </span>
@@ -63,9 +88,9 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo />
-          <p className="mt-3 max-w-xs text-sm text-zinc-600">
-            A portable, zero-secret Antigravity plugin that connects any OpenAI-compatible
-            /v1 provider to Google Antigravity via agy-byom.
+          <p className="mt-3 max-w-xs text-sm text-zinc-500">
+            Connect any OpenAI-compatible /v1 endpoint to Google Antigravity via agy-byom.
+            Your keys stay local.
           </p>
         </div>
         <div>
