@@ -76,7 +76,7 @@ export function SiteHeader() {
           </a>
           <Link
             href="/docs/getting-started"
-            className="ml-1 sm:ml-2 whitespace-nowrap rounded-lg bg-violet-600 px-3 py-1.5 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-violet-500"
+            className="ml-1 sm:ml-2 whitespace-nowrap rounded-lg bg-violet-600 px-3 py-1.5 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-violet-700"
           >
             Get started
           </Link>

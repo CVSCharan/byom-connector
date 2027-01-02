@@ -157,7 +157,7 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-6">
               <Link
                 href="/docs/getting-started"
-                className="inline-flex items-center gap-2.5 rounded-lg bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet"
+                className="inline-flex items-center gap-2.5 rounded-lg bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet"
               >
                 Get started
               </Link>
@@ -435,7 +435,7 @@ $ agy-byom test-tools --provider myprovider --model <model-id> --json
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-6">
               <Link
                 href="/docs/getting-started"
-                className="inline-flex items-center gap-2.5 rounded-lg bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet"
+                className="inline-flex items-center gap-2.5 rounded-lg bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet"
               >
                 Get started
               </Link>

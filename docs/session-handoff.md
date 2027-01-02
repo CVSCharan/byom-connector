@@ -3,7 +3,7 @@
 ## Completed in S08 (PR #2)
 
 1. **WCAG AA Accessibility Closure**:
-   - Upgraded violet CTA buttons (`SiteChrome.tsx`, `page.tsx`, `not-found.tsx`, `support/page.tsx`) from `bg-violet-500` (`4.40:1`) to `bg-violet-600` (`> 4.5:1`).
+   - Upgraded violet CTA buttons (`SiteChrome.tsx`, `page.tsx`, `not-found.tsx`, `support/page.tsx`) from `bg-violet-500` (`4.40:1`) to `bg-violet-600 hover:bg-violet-700` (`> 5.7:1` base, `> 7.5:1` hover).
    - Raised header brand attribution (`by cvsthra`), footer headings, and footer copy to `text-zinc-400`.
    - Removed conflicting `aria-label="BYOM Connector home"` from non-compact `Logo` links in `SiteChrome.tsx`.
    - Verified with S08 Lighthouse (`docs/evidence/S08/lighthouse/`): **100 / 100 / 100 / 100** on both Desktop and Mobile (`color-contrast` and `label-content-name-mismatch` both `PASS`).
