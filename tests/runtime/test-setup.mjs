@@ -8,7 +8,7 @@ import { spawn } from "node:child_process";
 
 const REPO_ROOT = process.cwd();
 const FIXTURE_DIR = path.join(REPO_ROOT, "tests", "runtime", "fixtures");
-const SECRET = "sk-test-never-leak-987654321";
+const SECRET = `mock-token-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
 if (process.platform !== "win32") {
   fs.chmodSync(path.join(FIXTURE_DIR, "agy-byom"), 0o755);

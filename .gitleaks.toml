@@ -1,0 +1,10 @@
+title = "BYOM Connector Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist synthetic test token from initial S10 test commit (replaced with runtime-generated token)"
+commits = [
+  "664cdf882079646575c71f295dff5b6e8b889363"
+]
