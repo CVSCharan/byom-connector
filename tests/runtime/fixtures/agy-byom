@@ -5,7 +5,8 @@ const sub = args[0] || "";
 
 if (sub === "--version") {
   console.log(`agy-byom ${process.env.MOCK_AGY_VERSION || "v1.6.1"}`);
-  process.exit(0);
+  const verExit = Number(process.env.MOCK_AGY_VERSION_EXIT || "0");
+  process.exit(Number.isFinite(verExit) ? verExit : 0);
 }
 
 const logFile = process.env.MOCK_AGY_LOG;
@@ -47,13 +48,19 @@ if (sub === "add-provider") {
   if (stateFile) fs.writeFileSync(stateFile, JSON.stringify(state));
   console.log("ok");
 } else if (sub === "doctor") {
-  const inSync = process.env.MOCK_AGY_DOCTOR_INSYNC !== "false";
-  const ok = process.env.MOCK_AGY_DOCTOR_OK !== "false";
-  console.log(JSON.stringify({
-    ok,
-    validationOk: ok,
-    antigravity: { inSync, syncedKeys: Object.keys(state.providers) },
-  }));
+  if (process.env.MOCK_AGY_DOCTOR_EMPTY === "1") {
+    console.log(JSON.stringify({}));
+  } else if (process.env.MOCK_AGY_DOCTOR_MISSING_ANTIGRAVITY === "1") {
+    console.log(JSON.stringify({ ok: true, validationOk: true }));
+  } else {
+    const inSync = process.env.MOCK_AGY_DOCTOR_INSYNC !== "false";
+    const ok = process.env.MOCK_AGY_DOCTOR_OK !== "false";
+    console.log(JSON.stringify({
+      ok,
+      validationOk: ok,
+      antigravity: { inSync, syncedKeys: Object.keys(state.providers) },
+    }));
+  }
 } else {
   console.log("ok");
 }

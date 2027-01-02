@@ -172,7 +172,52 @@ try {
   assert.notEqual(failSync.status, 0);
   assert.equal(failSync.calls.length, 2, "Must stop immediately after sync-antigravity fails");
 
-  console.log(`ALL S10.1 RUNTIME INTEGRATION TESTS PASSED on ${process.platform}`);
+  // 11. R16: Child-process argv inspection must never expose raw API key
+  if (process.platform !== "win32") {
+    const spyDir = fs.mkdtempSync(path.join(os.tmpdir(), "agy-node-spy-"));
+    const spyLog = path.join(spyDir, "argv.jsonl");
+    const spyBin = path.join(spyDir, "node");
+    fs.writeFileSync(
+      spyBin,
+      `#!${process.execPath}\nconst fs = require("fs");\nfs.appendFileSync(${JSON.stringify(spyLog)}, JSON.stringify(process.argv) + "\\n");\nconst { spawnSync } = require("child_process");\nconst r = spawnSync(${JSON.stringify(process.execPath)}, process.argv.slice(2), { stdio: "inherit", env: process.env });\nprocess.exit(r.status ?? 1);\n`,
+      { mode: 0o755 }
+    );
+    const spyRes = await runScript({ PATH: `${FIXTURE_DIR}${path.delimiter}${spyDir}${path.delimiter}${process.env.PATH}` });
+    assert.equal(spyRes.status, 0, `Spy run failed: ${spyRes.stderr}`);
+    const argvLines = fs.readFileSync(spyLog, "utf8").trim().split("\n").filter(Boolean);
+    assert.ok(argvLines.length > 0, "Expected node invocations to be recorded");
+    for (const line of argvLines) {
+      assert.equal(line.includes(SECRET), false, `R16 FAIL: raw API key found in child process argv: ${line}`);
+    }
+    fs.rmSync(spyDir, { recursive: true, force: true });
+  }
+
+  // 12. R17: Positive doctor validation rejects empty {} or missing antigravity fields even with exit 0
+  const emptyDoc = await runScript({ MOCK_AGY_DOCTOR_EMPTY: "1" });
+  assert.notEqual(emptyDoc.status, 0, "R17 FAIL: empty {} doctor response must fail");
+  const missingAgDoc = await runScript({ MOCK_AGY_DOCTOR_MISSING_ANTIGRAVITY: "1" });
+  assert.notEqual(missingAgDoc.status, 0, "R17 FAIL: doctor missing antigravity field must fail");
+
+  // 13. R18: Version command returning valid version string but non-zero exit code must fail
+  const badVerExit = await runScript({ MOCK_AGY_VERSION: "v1.6.1", MOCK_AGY_VERSION_EXIT: "2" });
+  assert.notEqual(badVerExit.status, 0, "R18 FAIL: non-zero agy-byom --version exit must fail");
+  assert.equal(badVerExit.calls.length, 0);
+
+  // 14. Partial sync failure followed by recovery preserves unrelated providers (R10)
+  const recoveryStateFile = path.join(os.tmpdir(), `agy-recovery-${Date.now()}.json`);
+  fs.writeFileSync(recoveryStateFile, JSON.stringify({ providers: { "existing-provider": { models: "keep-me" } } }));
+  const partialFail = await runScript({ MOCK_AGY_FAIL_AT: "sync-antigravity", MOCK_AGY_STATE_FILE: recoveryStateFile });
+  assert.notEqual(partialFail.status, 0);
+  assert.equal(partialFail.calls.length, 2, "Must stop at sync-antigravity failure");
+  const recovered = await runScript({ MOCK_AGY_STATE_FILE: recoveryStateFile });
+  assert.equal(recovered.status, 0, `Recovery run failed: ${recovered.stderr}`);
+  const recoveredState = JSON.parse(fs.readFileSync(recoveryStateFile, "utf8"));
+  assert.deepEqual(Object.keys(recoveredState.providers).sort(), ["existing-provider", "mockprov"]);
+  assert.equal(recoveredState.providers["existing-provider"].models, "keep-me");
+  assert.equal(recoveredState.synced, true);
+  fs.unlinkSync(recoveryStateFile);
+
+  console.log(`ALL S10.2 RUNTIME INTEGRATION TESTS PASSED on ${process.platform}`);
 } finally {
   server.close();
 }

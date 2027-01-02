@@ -20,7 +20,8 @@ fi
 
 # Validate inputs before passing to curl or CLI
 node -e '
-const [baseUrl, apiKey, providerId] = process.argv.slice(1);
+const [baseUrl, providerId] = process.argv.slice(1);
+const apiKey = process.env.PROVIDER_API_KEY || "";
 if (!/^https?:\/\/[^\s"]+$/i.test(baseUrl)) {
   console.error("Invalid PROVIDER_BASE_URL: must be an http(s) URL without whitespace or quotes.");
   process.exit(1);
@@ -33,7 +34,7 @@ if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/.test(providerId)) {
   console.error("Invalid PROVIDER_ID: use 1-64 alphanumeric, dot, underscore, or hyphen characters.");
   process.exit(1);
 }
-' "$BASE_URL" "$PROVIDER_API_KEY" "$PROVIDER_ID"
+' "$BASE_URL" "$PROVIDER_ID"
 
 redact_output() {
   node -e '
@@ -47,7 +48,10 @@ process.stdout.write(text);
 
 check_agy_version() {
   local ver_raw
-  ver_raw="$(agy-byom --version 2>&1 || true)"
+  if ! ver_raw="$(agy-byom --version 2>&1)"; then
+    echo "agy-byom --version failed: $(printf '%s' "$ver_raw" | redact_output)" >&2
+    exit 1
+  fi
   if ! node -e '
 const [raw, minVer] = process.argv.slice(1);
 const m = raw.match(/(\d+)\.(\d+)\.(\d+)/);
@@ -61,7 +65,7 @@ for (let i = 0; i < 3; i++) {
 }
 process.exit(0);
 ' "$ver_raw" "$BYOM_MIN_VERSION"; then
-    echo "Unsupported agy-byom version (${ver_raw}). Expected >= ${BYOM_MIN_VERSION} (1.x)." >&2
+    echo "Unsupported agy-byom version ($(printf '%s' "$ver_raw" | redact_output)). Expected >= ${BYOM_MIN_VERSION} (1.x)." >&2
     exit 1
   fi
 }
@@ -196,10 +200,23 @@ try {
   console.error("agy-byom doctor --json returned invalid JSON.");
   process.exit(1);
 }
-if (d.ok === false || d.validationOk === false || (d.antigravity && d.antigravity.inSync === false)) {
-  console.error("agy-byom doctor reported unhealthy state (ok=" + d.ok + ", validationOk=" + d.validationOk + ", inSync=" + (d.antigravity && d.antigravity.inSync) + ").");
+const required = ["ok", "validationOk", "antigravity", "antigravity.inSync"];
+for (const key of required) {
+  const parts = key.split(".");
+  let obj = d;
+  for (const part of parts) {
+    if (obj === null || obj === undefined || typeof obj !== "object") {
+      console.error(`Missing required doctor field: ${key}`);
+      process.exit(1);
+    }
+    obj = obj[part];
+  }
+}
+if (d.ok !== true || d.validationOk !== true || d.antigravity?.inSync !== true) {
+  console.error("agy-byom doctor reported unhealthy state (ok=" + d.ok + ", validationOk=" + d.validationOk + ", inSync=" + d.antigravity?.inSync + ").");
   process.exit(1);
 }
+process.exit(0);
 '; then
   printf '%s\n' "$DOCTOR_OUT" | redact_output >&2
   exit 1

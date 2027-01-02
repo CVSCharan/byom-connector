@@ -53,6 +53,9 @@ function Assert-AgyVersion {
   if ($cur.Major -ne $req.Major -or $cur -lt $req) {
     throw "Unsupported agy-byom version ($cur). Expected >= $MinVersion (1.x)."
   }
+  if ($LASTEXITCODE -ne 0) {
+    throw "agy-byom --version exited non-zero: exit code $LASTEXITCODE"
+  }
 }
 
 Write-Host "==> Checking $ModelsUrl..."
@@ -142,8 +145,19 @@ try {
     agy-byom doctor --json
   }
   $doctorJson = $doctorOut | ConvertFrom-Json
-  if ($doctorJson.ok -eq $false -or $doctorJson.validationOk -eq $false -or ($doctorJson.antigravity -and $doctorJson.antigravity.inSync -eq $false)) {
-    throw "agy-byom doctor reported unhealthy state (ok=$($doctorJson.ok), validationOk=$($doctorJson.validationOk), inSync=$($doctorJson.antigravity.inSync))"
+  $required = @("ok", "validationOk", "antigravity", "antigravity.inSync")
+  foreach ($key in $required) {
+    $parts = $key -split "\."
+    $obj = $doctorJson
+    foreach ($part in $parts) {
+      if ($obj -eq $null -or $obj -eq [null] -or (-not $obj.PSObject.Properties.Contains($part))) {
+        throw "Missing required doctor field: $key"
+      }
+      $obj = $obj.$part
+    }
+  }
+  if ($doctorJson.ok -ne $true -or $doctorJson.validationOk -ne $true -or $doctorJson.antigravity?.inSync -ne $true) {
+    throw "agy-byom doctor reported unhealthy state (ok=$($doctorJson.ok), validationOk=$($doctorJson.validationOk), inSync=$($doctorJson.antigravity?.inSync))"
   }
 } finally {
   Remove-Item Env:BYOM_PROVIDER_KEY -ErrorAction SilentlyContinue

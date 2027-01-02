@@ -2,7 +2,9 @@
 
 ## Dependency Compatibility Policy
 
-- **Companion CLI**: `agy-byom` pinned by default to **`1.6.1`** (`AGY_BYOM_VERSION` env override supported in both `scripts/setup-byom.sh` and `scripts/setup-byom.ps1`), minimum supported version **`1.6.0`** (`BYOM_MIN_VERSION`) enforced on both newly installed and existing binaries (`R11`/`R12`).
+- **Companion CLI (`agy-byom`)**:
+  - **Individually qualified version**: **`1.6.1`** (pinned default `AGY_BYOM_VERSION=1.6.1` in `scripts/setup-byom.sh`, `scripts/setup-byom.ps1`, and `skills/byom-connector/SKILL.md`; `doctor --json` schema verified locally against `v1.6.1`).
+  - **Accepted version range**: **`>= 1.6.0` within major `1.x`** (`BYOM_MIN_VERSION=1.6.0` enforced with non-zero exit-code rejection on both newly installed and pre-existing binaries, `R11`/`R12`/`R18`).
 - **Runtime Prerequisites**: Node.js 18+, Git, `curl` (macOS/Linux) or PowerShell 5.1+ / 7+ (Windows), and Google Antigravity.
 
 ## Capability Matrix

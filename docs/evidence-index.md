@@ -1,5 +1,11 @@
 # Evidence Index
 
+## S10.2 Runtime Reliability Qualification (`feat/s10-runtime-reliability`, PR #6)
+
+- **Local Qualification (`darwin`)**: `bash -n scripts/setup-byom.sh && node tests/runtime/test-setup.mjs` — **PASS** (`ALL S10.2 RUNTIME INTEGRATION TESTS PASSED on darwin`), covering `R01`–`R18` including child-process `argv` inspection (`R16`), positive `agy-byom doctor --json` schema validation rejecting `{}` and missing `antigravity` (`R17`), non-zero `agy-byom --version` exit-code rejection (`R18`), and partial-sync failure followed by stateful recovery preserving unrelated providers.
+- **S10.1 Remote Runtime CI (`ecbc34a`)**: [Run 53231454915](https://github.com/CVSCharan/byom-connector/actions/runs/53231454915) — **PASS** (`secret-scan`, `ubuntu-latest`, `windows-latest`, `macos-latest`).
+- **WP04 (Live third-party provider)** & **`F21` (Live Antigravity GUI picker screenshot)**: Operator-gated deferrals (no live credentials or GUI session exercised).
+
 ## S09 Production Qualification (`https://byom-connector.charan-cvs.dev/`, `main` @ `9df1a63`)
 
 - **PR #4 CI Run (`d938778`)**: [Run 53227913016](https://github.com/CVSCharan/byom-connector/actions/runs/53227913016) — **PASS (`2m23s`)**, Playwright artifact `18437495382`.
