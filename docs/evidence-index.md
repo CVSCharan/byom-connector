@@ -1,10 +1,10 @@
 # Evidence Index
 
-## S10.3 Provider Lifecycle & Multi-Provider Foundation (`feat/s10.3-provider-lifecycle`, Issue #8)
+## S10.3.1 Provider Lifecycle Transaction Safety (`feat/s10.3-provider-lifecycle`, PR #9, Issue #8)
 
-- **Local Qualification (`darwin`)**: `bash -n scripts/setup-byom.sh && bash -n scripts/provider-lifecycle.sh && node tests/runtime/test-setup.mjs && node tests/runtime/test-lifecycle.mjs` — **PASS** (`ALL S10.2 RUNTIME INTEGRATION TESTS PASSED on darwin`, `ALL S10.3 PROVIDER LIFECYCLE TESTS PASSED on darwin`).
-- **Upstream Audit (`agy-byom v1.6.1`)**: Verified 34 presets (`agy-byom presets --json`), 5 API protocols, `detect-local`, `export-config`, `import-config`, `add-provider`, and `settings --hide/--unhide` (`docs/extensibility-architecture.md`).
-- **WP04 / `F21`**: Independently operator-gated (not executed in S10.3).
+- **Local Qualification (`darwin`)**: `bash -n scripts/setup-byom.sh && bash -n scripts/provider-lifecycle.sh && node tests/runtime/test-setup.mjs && node tests/runtime/test-lifecycle.mjs` — **PASS** (`ALL S10.2 RUNTIME INTEGRATION TESTS PASSED on darwin`, `ALL S10.3.1 PROVIDER LIFECYCLE TESTS PASSED on darwin`), including `R19`–`R24`: old-key/new-key vault restoration on rollback, full model/provider metadata preservation via `import-config --mode merge`, concurrency conflict rejection (`updatedAt`), routing-reference guard on `remove`, `openai-compatible` + `bearer` protocol guard, zero automatic `doctor` / unauthorized probes, and an isolated contract test against real `agy-byom v1.6.1`.
+- **S10.3 Initial CI (`30a1199`)**: [Run 53274678254](https://github.com/CVSCharan/byom-connector/actions/runs/53274678254) — **PASS** (`secret-scan`, `ubuntu-latest`, `windows-latest`, `macos-latest`).
+- **WP04 / `F21`**: Independently operator-gated (not executed in S10.3/S10.3.1).
 
 ## S10 Post-Merge `main` Qualification (`main` @ `827e67c`, PR #6 Merged, Issue #5 Closed)
 

@@ -32,11 +32,22 @@ if (failAt && sub === failAt) {
   process.exit(2);
 }
 
-const stateFile = process.env.MOCK_AGY_STATE_FILE;
-let state = { providers: {} };
-if (stateFile && fs.existsSync(stateFile)) {
-  state = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+const cfgFlagIdx = args.indexOf("--config");
+const stateFile = (cfgFlagIdx >= 0 ? args[cfgFlagIdx + 1] : "") || process.env.MOCK_AGY_STATE_FILE;
+
+function loadState() {
+  if (stateFile && fs.existsSync(stateFile)) {
+    const raw = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+    if (!Array.isArray(raw.providers) && raw.providers && typeof raw.providers === "object") {
+      // Backward-compat for test-setup.mjs dict format
+      return raw;
+    }
+    return raw;
+  }
+  return { schemaVersion: 1, providers: [], routing: { defaultModel: "", tierMap: {}, fallbackOrder: [] }, updatedAt: "2027-01-02T00:00:00Z" };
 }
+
+let state = loadState();
 
 if (sub === "add-provider") {
   const getArg = (flag) => {
@@ -44,28 +55,72 @@ if (sub === "add-provider") {
     return idx >= 0 ? args[idx + 1] : undefined;
   };
   const id = getArg("--id") || "unknown";
-  state.providers[id] = {
-    id,
-    name: getArg("--name") || id,
-    api: getArg("--api") || "openai-compatible",
-    auth: getArg("--auth") || "bearer",
-    baseUrl: getArg("--base-url") || "",
-    models: getArg("--model") || "",
-  };
+  const models = getArg("--model") || "";
+  if (Array.isArray(state.providers)) {
+    const nextP = {
+      id,
+      name: getArg("--name") || id,
+      enabled: true,
+      api: getArg("--api") || "openai-compatible",
+      auth: getArg("--auth") || "bearer",
+      baseUrl: getArg("--base-url") || "",
+      apiKey: process.env.BYOM_PROVIDER_KEY || "",
+      models: models.split(",").filter(Boolean).map((m) => ({ id: m, name: m, enabled: true })),
+    };
+    const idx = state.providers.findIndex((p) => p.id === id);
+    if (idx >= 0) state.providers[idx] = nextP;
+    else state.providers.push(nextP);
+    state.updatedAt = new Date().toISOString();
+  } else {
+    state.providers[id] = { models };
+  }
   if (stateFile) fs.writeFileSync(stateFile, JSON.stringify(state));
-  console.log(JSON.stringify({ ok: true, id, models: state.providers[id].models }));
+  console.log(JSON.stringify({ ok: true, id, models }));
 } else if (sub === "presets") {
   console.log(JSON.stringify({ ok: true, presets: ["openrouter", "openai", "ollama"] }));
 } else if (sub === "export-config") {
-  console.log(JSON.stringify({ providers: state.providers || {} }));
+  if (process.env.MOCK_AGY_BUMP_UPDATED_AT === "1" && stateFile && Array.isArray(state.providers)) {
+    // Simulate concurrent edit right after first export
+    const copy = JSON.parse(JSON.stringify(state));
+    state.updatedAt = "2027-01-02T99:99:99Z";
+    fs.writeFileSync(stateFile, JSON.stringify(state));
+    state = copy;
+  }
+  if (Array.isArray(state.providers)) {
+    const redacted = {
+      ...state,
+      providers: state.providers.map((p) => ({ ...p, apiKey: "" })),
+    };
+    console.log(JSON.stringify(redacted));
+  } else {
+    console.log(JSON.stringify({ providers: state.providers || {} }));
+  }
 } else if (sub === "import-config") {
   const fileIdx = args.indexOf("--file");
+  const modeIdx = args.indexOf("--mode");
+  const mode = modeIdx >= 0 ? args[modeIdx + 1] : "merge";
   if (fileIdx >= 0 && fs.existsSync(args[fileIdx + 1])) {
     const imported = JSON.parse(fs.readFileSync(args[fileIdx + 1], "utf8"));
-    state.providers = imported.providers || {};
+    const existingById = new Map((Array.isArray(state.providers) ? state.providers : []).map((p) => [p.id, p]));
+    const resolved = (Array.isArray(imported.providers) ? imported.providers : []).map((p) => {
+      const prev = existingById.get(p.id);
+      return {
+        ...p,
+        apiKey: p.apiKey ? p.apiKey : (prev ? prev.apiKey || "" : ""),
+      };
+    });
+    if (mode === "merge" && Array.isArray(state.providers)) {
+      for (const p of resolved) {
+        existingById.set(p.id, p);
+      }
+      state.providers = Array.from(existingById.values());
+    } else {
+      state.providers = resolved;
+    }
+    state.updatedAt = new Date().toISOString();
     if (stateFile) fs.writeFileSync(stateFile, JSON.stringify(state));
   }
-  console.log(JSON.stringify({ ok: true }));
+  console.log(JSON.stringify({ ok: true, mode }));
 } else if (sub === "settings") {
   const hideIdx = args.indexOf("--hide");
   const unhideIdx = args.indexOf("--unhide");
@@ -92,12 +147,15 @@ if (sub === "add-provider") {
   } else {
     const inSync = process.env.MOCK_AGY_DOCTOR_INSYNC !== "false";
     const ok = process.env.MOCK_AGY_DOCTOR_OK !== "false";
+    const keys = Array.isArray(state.providers) ? state.providers.map((p) => p.id) : Object.keys(state.providers || {});
     console.log(JSON.stringify({
       ok,
       validationOk: ok,
-      antigravity: { inSync, syncedKeys: Object.keys(state.providers) },
+      antigravity: { inSync, syncedKeys: keys },
     }));
   }
+} else if (sub === "test-tools") {
+  console.log(JSON.stringify({ ok: true, provider: args[args.indexOf("--provider") + 1] || "" }));
 } else {
   console.log("ok");
 }
