@@ -14,7 +14,7 @@
 | Asset | Location | Purpose |
 |-------|----------|---------|
 | Plugin icon (SVG) | `assets/logo.svg` | Referenced by `plugin.json` |
-| Marketplace raster icons | `assets/logo-128.png`, `assets/logo-256.png`, `assets/logo-512.png` | Raster PNG exports (128/256/512px) |
+| Marketplace raster icons | `assets/logo-128.png`, `assets/logo-256.png`, `assets/logo-512.png`, `assets/logo-1024.png` | Raster PNG exports (128/256/512/1024px) |
 | GitHub banner | `assets/banner.svg` | Embedded in root `README.md` |
 | App icon (Next.js) | `frontend/src/app/icon.svg` | Browser tab icon |
 | Apple touch icon | `frontend/src/app/apple-icon.svg`, `frontend/public/apple-touch-icon.png` | iOS home screen icon (SVG + 180×180 PNG) |

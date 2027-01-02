@@ -50,29 +50,29 @@ export function Logo({ compact = false }: { compact?: boolean }) {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-800/50 bg-zinc-950/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-5">
         <Logo />
-        <nav className="flex items-center gap-1 text-sm text-zinc-400" aria-label="Primary">
-          <Link href="/docs" className="rounded-md px-3 py-1.5 transition-colors hover:bg-zinc-800/50 hover:text-zinc-200">
+        <nav className="flex items-center gap-1 sm:gap-1.5 text-sm text-zinc-300" aria-label="Primary">
+          <Link href="/docs" className="rounded-md px-2.5 py-1.5 transition-colors hover:bg-zinc-800/50 hover:text-zinc-100 sm:px-3">
             Docs
           </Link>
-          <Link href="/docs/getting-started" className="hidden rounded-md px-3 py-1.5 transition-colors hover:bg-zinc-800/50 hover:text-zinc-200 sm:block">
+          <Link href="/docs/getting-started" className="hidden rounded-md px-3 py-1.5 transition-colors hover:bg-zinc-800/50 hover:text-zinc-100 sm:block">
             Install
           </Link>
-          <Link href="/changelog" className="hidden rounded-md px-3 py-1.5 transition-colors hover:bg-zinc-800/50 hover:text-zinc-200 md:block">
+          <Link href="/changelog" className="hidden rounded-md px-3 py-1.5 transition-colors hover:bg-zinc-800/50 hover:text-zinc-100 md:block">
             Changelog
           </Link>
           <a
             href="https://github.com/CVSCharan/byom-connector"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-md px-3 py-1.5 transition-colors hover:bg-zinc-800/50 hover:text-zinc-200"
+            className="hidden rounded-md px-3 py-1.5 transition-colors hover:bg-zinc-800/50 hover:text-zinc-100 sm:block"
           >
             GitHub
           </a>
           <Link
             href="/docs/getting-started"
-            className="ml-2 rounded-lg bg-violet-500 px-3.5 py-1.5 font-medium text-white transition-colors hover:bg-violet-400"
+            className="ml-1 sm:ml-2 whitespace-nowrap rounded-lg bg-violet-500 px-3 py-1.5 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-violet-400"
           >
             Get started
           </Link>
@@ -129,9 +129,9 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-zinc-800/50">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 text-xs text-zinc-600 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 text-xs text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 cvsthra. BYOM Connector is an independent community project and is not officially affiliated with or endorsed by Google.</p>
-          <p className="font-mono">byom-connector.charan-cvs.dev</p>
+          <p className="font-mono text-zinc-400">byom-connector.charan-cvs.dev</p>
         </div>
       </div>
     </footer>
