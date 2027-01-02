@@ -3,11 +3,20 @@ name: Frontend CI
 on:
   push:
     branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-ci.yml'
   pull_request:
     branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  build-and-qualify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -40,27 +49,51 @@ jobs:
         run: npm run build
 
       - name: Dependency audit
-        run: npm audit --production
+        run: npm audit --omit=dev
 
       - name: Secret scanning
         run: |
-          if [ -f package-lock.json ]; then
-            npx secretlint "src/**/*" --format pretty || true
-          fi
+          npm install -g @aml-core/secretlint-cli
+          secretlint "src/**/*.{ts,tsx,js,jsx}" --format pretty
 
       - name: Route smoke tests
         run: |
-          npm run build
-          # Start server and verify routes respond
-          npm run start &
+          npm run start > /tmp/server.log 2>&1 &
           SERVER_PID=$!
-          sleep 10
-          
-          ROUTES="/" "/docs" "/docs/getting-started" "/docs/providers" "/docs/troubleshooting" "/changelog" "/privacy" "/support"
-          
-          for route in "${ROUTES[@]}"; do
-            echo "Testing route: $route"
-            curl -f "http://localhost:3000$route" > /dev/null || exit 1
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+
+          echo "Waiting for server to start..."
+          READY=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000 > /dev/null 2>&1; then
+              echo "Server ready"
+              READY=1
+              break
+            fi
+            sleep 1
           done
-          
-          kill $SERVER_PID
+          if [ "$READY" -ne 1 ]; then
+            cat /tmp/server.log
+            exit 1
+          fi
+
+          ROUTES="/ /docs /docs/getting-started /docs/providers /docs/troubleshooting /changelog /privacy /support"
+          for route in $ROUTES; do
+            echo "Testing route: $route"
+            curl -fsSL "http://127.0.0.1:3000$route" | grep -q "<html"
+            echo "OK: $route"
+          done
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright qualification
+        run: npx playwright test
+
+      - name: Upload Playwright evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-evidence
+          path: frontend/test-results/
+          retention-days: 14

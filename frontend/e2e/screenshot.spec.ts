@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import * as fs from "fs";
+import * as path from "path";
 
 const ROUTES = [
   "/",
@@ -62,46 +64,89 @@ test.describe("Homepage specific", () => {
     expect(textColor).not.toBe("rgb(248, 248, 250)");
   });
 
-  test("CTA buttons are visible and functional", async ({ page }) => {
+  test("CTA buttons are visible and navigate correctly", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     
-    // The Get Started button in hero section is a Link, not the hidden nav link
+    // Get Started button in hero
     const getStartedBtn = page.locator('main a[href="/docs/getting-started"]').first();
     await expect(getStartedBtn).toBeVisible();
+    await getStartedBtn.click();
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveURL(/.*docs\/getting-started/);
     
+    // Go back and test GitHub link
+    await page.goBack();
+    await page.waitForLoadState("networkidle");
     const githubBtn = page.locator('a[href="https://github.com/CVSCharan/byom-connector"]').first();
     await expect(githubBtn).toBeVisible();
   });
 });
 
 test.describe("FAQ functionality", () => {
-  test("FAQ items can be expanded", async ({ page }) => {
+  test("FAQ items can be expanded and collapsed", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    
-    // FAQ buttons are <button> elements in the FAQ section
-    const faqButtons = page.locator('dl button[aria-expanded="false"]');
+
+    const faqButtons = page.locator("dl button[aria-controls]");
     const count = await faqButtons.count();
-    
-    if (count > 0) {
-      await faqButtons.first().click();
-      await page.waitForTimeout(300);
-      
-      // Check if content is visible after click
-      const firstContent = page.locator('dd[id^="faq-panel-"]').first();
-      await expect(firstContent).toBeVisible();
-    }
+    expect(count).toBeGreaterThan(0);
+
+    const firstButton = faqButtons.first();
+    await expect(firstButton).toHaveAttribute("aria-expanded", "false");
+
+    await firstButton.click();
+    await expect(firstButton).toHaveAttribute("aria-expanded", "true");
+    const firstContent = page.locator('dd[id^="faq-panel-"]').first();
+    await expect(firstContent).toBeVisible();
+
+    await firstButton.click();
+    await expect(firstButton).toHaveAttribute("aria-expanded", "false");
+    await expect(firstContent).toBeHidden();
   });
 });
 
 test.describe("Code block copy buttons", () => {
-  test("copy buttons are present for code blocks", async ({ page }) => {
+  test("copy buttons are present and copy to clipboard", async ({ page }) => {
     await page.goto("/docs/getting-started", { waitUntil: "networkidle" });
     
     const copyButtons = page.locator('button:has-text("Copy")');
     const count = await copyButtons.count();
     
-    if (count > 0) {
-      await expect(copyButtons.first()).toBeVisible();
-    }
+    expect(count).toBeGreaterThan(0);
+    
+    // Test copy functionality
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    
+    await copyButtons.first().click();
+    await page.waitForTimeout(300);
+    
+    // Verify clipboard content was set
+    const clipboardText = await page.evaluate(async () => {
+      return await navigator.clipboard.readText();
+    });
+    
+    expect(clipboardText.length).toBeGreaterThan(0);
+  });
+});
+
+test.describe("Screenshot capture", () => {
+  test("captures full page screenshot", async ({ page }, testInfo) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    
+    const safe = "home";
+    const screenshotPath = path.join(
+      "test-results",
+      "screenshots",
+      testInfo.project.name,
+      `${safe}.png`
+    );
+    
+    await page.screenshot({
+      path: screenshotPath,
+      fullPage: true,
+    });
+    
+    // Verify screenshot file was created
+    const fullSmsPath = path.join(process.cwd(), screenshotPath);
+    expect(fs.existsSync(fullSmsPath)).toBe(true);
   });
 });
