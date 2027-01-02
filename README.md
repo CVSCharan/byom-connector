@@ -55,7 +55,7 @@ Restart Antigravity completely after setup so the model picker loads your synced
 BYOM Connector does not bundle or endorse specific providers. Any endpoint that exposes an OpenAI-compatible `/v1/models` and `/v1/chat/completions` interface with streaming and tool-calling can work. Always verify your endpoint with:
 
 ```bash
-agy-byom test-tools --provider <id> --model <model> --json
+agy-byom test-tools --provider "<id>" --model "<model>" --json
 ```
 
 ## Documentation
