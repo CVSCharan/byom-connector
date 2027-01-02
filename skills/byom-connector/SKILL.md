@@ -24,10 +24,10 @@ OpenAI-compatible `/v1` endpoint to Google Antigravity.
    - If unreachable, report the network error and stop. If HTTP 401/403, report invalid API key and stop.
    - Filter out models marked `streaming: false` or `tool_selection_only: true` so the chat picker only receives compatible models.
 
-2. **Ensure `agy-byom` is installed**
-   - Check `agy-byom --version`. If missing (requires Node.js 18+), install it without killing the active Antigravity session:
+2. **Ensure `agy-byom` is installed (>= 1.6.0)**
+   - Check `agy-byom --version`. If missing (requires Node.js 18+), install the pinned version without killing the active Antigravity session:
      ```bash
-     npx -y agy-byom@latest install --no-restart
+     npx -y agy-byom@1.6.1 install --no-restart
      ```
 
 3. **Register provider idempotently & sync**

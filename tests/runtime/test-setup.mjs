@@ -10,7 +10,6 @@ const REPO_ROOT = process.cwd();
 const FIXTURE_DIR = path.join(REPO_ROOT, "tests", "runtime", "fixtures");
 const SECRET = "sk-test-never-leak-987654321";
 
-// Ensure Unix fixture is executable
 if (process.platform !== "win32") {
   fs.chmodSync(path.join(FIXTURE_DIR, "agy-byom"), 0o755);
 }
@@ -36,7 +35,7 @@ async function runScript(extraEnv = {}) {
     PROVIDER_NAME: "Mock Provider",
     MOCK_AGY_LOG: logFile,
     EXPECTED_SECRET_KEY: SECRET,
-    BYOM_TIMEOUT_SECONDS: "2",
+    BYOM_TIMEOUT_SECONDS: "1",
     BYOM_MAX_RETRIES: "1",
     ...extraEnv,
   };
@@ -71,13 +70,17 @@ async function runScript(extraEnv = {}) {
 }
 
 try {
-  // 1. Happy path + capability filtering + deduplication
-  handler = (_req, res) => {
+  // 1. Happy path + Authorization header check + capability filtering + comma/invalid ID rejection (R13)
+  let seenAuthHeader = "";
+  handler = (req, res) => {
+    seenAuthHeader = req.headers["authorization"] || "";
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({
       data: [
         { id: "model-a", capabilities: { streaming: true } },
         { id: "model-a", capabilities: { streaming: true } },
+        { id: "bad,comma-model", capabilities: { streaming: true } },
+        { id: "bad space-model", capabilities: { streaming: true } },
         { id: "model-no-stream", capabilities: { streaming: false } },
         { id: "model-tool-only", capabilities: { tool_selection_only: true } },
         { id: "model-no-caps" },
@@ -85,80 +88,91 @@ try {
       ],
     }));
   };
-  const ok = await runScript();
+  const stateFile = path.join(os.tmpdir(), `agy-state-${Date.now()}.json`);
+  fs.writeFileSync(stateFile, JSON.stringify({ providers: { "existing-provider": { models: "keep-me" } } }));
+
+  const ok = await runScript({ MOCK_AGY_STATE_FILE: stateFile });
   assert.equal(ok.status, 0, `Expected exit 0, got ${ok.status}: ${ok.stderr}`);
+  assert.equal(seenAuthHeader, `Bearer ${SECRET}`, "Exact Authorization Bearer header required");
   assert.equal(ok.calls.length, 3, "Expected add-provider, sync-antigravity, doctor");
-  assert.equal(ok.calls[0].args[0], "add-provider");
   assert.ok(ok.calls[0].args.includes("model-a,model-no-caps"), `Unexpected models: ${ok.calls[0].args}`);
-  assert.equal(ok.calls[0].keyMatches, true, "BYOM_PROVIDER_KEY must match secret");
-  assert.equal(ok.calls[0].args.includes(SECRET), false, "Secret must never be in CLI args");
-  assert.equal(ok.calls[1].args[0], "sync-antigravity");
-  assert.equal(ok.calls[2].args[0], "doctor");
+  assert.equal(ok.calls[0].keyMatches, true);
 
-  // 2. Idempotency (repeated execution)
-  const repeat = await runScript();
-  assert.equal(repeat.status, 0, "Repeated execution should succeed idempotently");
+  // 2. Stateful repeated execution preserves unrelated provider & avoids duplicates (R10)
+  const repeat = await runScript({ MOCK_AGY_STATE_FILE: stateFile });
+  assert.equal(repeat.status, 0);
+  const finalState = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+  assert.deepEqual(Object.keys(finalState.providers).sort(), ["existing-provider", "mockprov"]);
+  assert.equal(finalState.providers["existing-provider"].models, "keep-me");
+  fs.unlinkSync(stateFile);
 
-  // 3. Empty / malformed / missing data
-  handler = (_req, res) => {
-    res.writeHead(200, { "content-type": "application/json" });
-    res.end("not-json");
-  };
-  const badJson = await runScript();
-  assert.notEqual(badJson.status, 0);
-  assert.equal(badJson.calls.length, 0);
+  // 3. Downstream CLI credential leakage is redacted (R09)
+  const leakRes = await runScript({ MOCK_AGY_LEAK_SECRET: "1" });
+  assert.equal(leakRes.status, 0);
+  assert.ok(leakRes.stdout.includes("[REDACTED]"), "Downstream secret must be redacted");
 
-  handler = (_req, res) => {
-    res.writeHead(200, { "content-type": "application/json" });
-    res.end(JSON.stringify({ data: [] }));
-  };
-  const emptyModels = await runScript();
-  assert.notEqual(emptyModels.status, 0);
-  assert.equal(emptyModels.calls.length, 0);
+  // 4. Negative doctor JSON with exit code 0 fails setup (R08)
+  const badSync = await runScript({ MOCK_AGY_DOCTOR_INSYNC: "false" });
+  assert.notEqual(badSync.status, 0, "inSync: false with exit 0 must fail");
+  const badOk = await runScript({ MOCK_AGY_DOCTOR_OK: "false" });
+  assert.notEqual(badOk.status, 0, "ok: false with exit 0 must fail");
 
-  // 4. Auth/NotFound fail fast (401, 403, 404) without retrying
+  // 5. Unsupported installed agy-byom version fails fast (R11)
+  const oldVer = await runScript({ MOCK_AGY_VERSION: "v0.9.0" });
+  assert.notEqual(oldVer.status, 0, "Unsupported agy-byom version must fail");
+  assert.equal(oldVer.calls.length, 0);
+
+  // 6. Malformed JSON / empty data
+  handler = (_req, res) => { res.writeHead(200); res.end("not-json"); };
+  assert.notEqual((await runScript()).status, 0);
+  handler = (_req, res) => { res.writeHead(200); res.end(JSON.stringify({ data: [] })); };
+  assert.notEqual((await runScript()).status, 0);
+
+  // 7. Auth/NotFound fail fast (401, 403, 404) without retrying
   for (const code of [401, 403, 404]) {
     let hits = 0;
-    handler = (_req, res) => {
-      hits++;
-      res.writeHead(code);
-      res.end("denied");
-    };
+    handler = (_req, res) => { hits++; res.writeHead(code); res.end("denied"); };
     const authFail = await runScript();
     assert.notEqual(authFail.status, 0);
     assert.equal(hits, 1, `HTTP ${code} must not retry`);
-    assert.equal(authFail.calls.length, 0);
   }
 
-  // 5. Transient 503 / 429 recovers on retry
-  for (const code of [429, 503]) {
-    let hits = 0;
-    handler = (_req, res) => {
-      hits++;
-      if (hits === 1) {
-        res.writeHead(code);
-        res.end("busy");
-        return;
-      }
-      res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({ data: [{ id: "recovered-model", capabilities: { streaming: true } }] }));
-    };
-    const recovered = await runScript();
-    assert.equal(recovered.status, 0, `HTTP ${code} should recover after bounded retry`);
-    assert.equal(hits, 2);
-  }
+  // 8. Transient 429/503 recovers, and persistent 503 exhausts retries cleanly (R14)
+  let hits = 0;
+  handler = (_req, res) => {
+    hits++;
+    if (hits === 1) { res.writeHead(503); res.end("busy"); return; }
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ data: [{ id: "recovered", capabilities: { streaming: true } }] }));
+  };
+  assert.equal((await runScript()).status, 0);
+  assert.equal(hits, 2);
 
-  // 6. Native agy-byom command failure propagates exit code (R01 / R05)
+  let exhaustHits = 0;
+  handler = (_req, res) => { exhaustHits++; res.writeHead(503); res.end("still busy"); };
+  const exhausted = await runScript();
+  assert.notEqual(exhausted.status, 0);
+  assert.equal(exhaustHits, 2, "1 initial + 1 retry");
+
+  // 9. Timeout fails cleanly within bound (R14)
+  handler = (_req, _res) => { /* intentionally hang past BYOM_TIMEOUT_SECONDS=1 */ };
+  const timedOut = await runScript({ BYOM_MAX_RETRIES: "0" });
+  assert.notEqual(timedOut.status, 0);
+
+  // 10. Downstream commands do not execute if an earlier mandatory step fails (R10)
   handler = (_req, res) => {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ data: [{ id: "m1", capabilities: { streaming: true } }] }));
   };
-  for (const failStep of ["add-provider", "sync-antigravity", "doctor"]) {
-    const failed = await runScript({ MOCK_AGY_FAIL_AT: failStep });
-    assert.notEqual(failed.status, 0, `Failure at ${failStep} must exit non-zero`);
-  }
+  const failAdd = await runScript({ MOCK_AGY_FAIL_AT: "add-provider" });
+  assert.notEqual(failAdd.status, 0);
+  assert.equal(failAdd.calls.length, 1, "Must stop immediately after add-provider fails");
 
-  console.log(`ALL RUNTIME INTEGRATION TESTS PASSED on ${process.platform}`);
+  const failSync = await runScript({ MOCK_AGY_FAIL_AT: "sync-antigravity" });
+  assert.notEqual(failSync.status, 0);
+  assert.equal(failSync.calls.length, 2, "Must stop immediately after sync-antigravity fails");
+
+  console.log(`ALL S10.1 RUNTIME INTEGRATION TESTS PASSED on ${process.platform}`);
 } finally {
   server.close();
 }

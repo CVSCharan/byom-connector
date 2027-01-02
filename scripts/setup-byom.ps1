@@ -5,19 +5,53 @@ if (-not $env:PROVIDER_API_KEY) { throw "Set PROVIDER_API_KEY" }
 $ProviderId = if ($env:PROVIDER_ID) { $env:PROVIDER_ID } else { "custom" }
 $ProviderName = if ($env:PROVIDER_NAME) { $env:PROVIDER_NAME } else { $ProviderId }
 $AgyByomVersion = if ($env:AGY_BYOM_VERSION) { $env:AGY_BYOM_VERSION } else { "1.6.1" }
+$MinVersion = if ($env:BYOM_MIN_VERSION) { $env:BYOM_MIN_VERSION } else { "1.6.0" }
 $TimeoutSec = if ($env:BYOM_TIMEOUT_SECONDS) { [int]$env:BYOM_TIMEOUT_SECONDS } else { 15 }
 $MaxRetries = if ($env:BYOM_MAX_RETRIES) { [int]$env:BYOM_MAX_RETRIES } else { 2 }
 $BaseUrl = $env:PROVIDER_BASE_URL.TrimEnd("/")
 $ModelsUrl = "$BaseUrl/models"
 
-function Invoke-NativeChecked {
+if ($BaseUrl -notmatch '^https?://[^\s"]+$') {
+  throw "Invalid PROVIDER_BASE_URL: must be an http(s) URL without whitespace or quotes."
+}
+if ($env:PROVIDER_API_KEY -match '[\r\n"]') {
+  throw "Invalid PROVIDER_API_KEY: contains disallowed newline or quote characters."
+}
+if ($ProviderId -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$') {
+  throw "Invalid PROVIDER_ID: use 1-64 alphanumeric, dot, underscore, or hyphen characters."
+}
+
+function Format-Redacted {
+  param([string]$Text)
+  if ($env:PROVIDER_API_KEY -and $Text) {
+    return $Text.Replace($env:PROVIDER_API_KEY, "[REDACTED]")
+  }
+  return $Text
+}
+
+function Invoke-NativeCapture {
   param(
     [string]$Label,
     [scriptblock]$Command
   )
-  & $Command
+  $raw = (& $Command 2>&1 | Out-String)
+  $redacted = Format-Redacted $raw
   if ($LASTEXITCODE -ne 0) {
+    if ($redacted) { Write-Host $redacted }
     throw "$Label failed with exit code $LASTEXITCODE"
+  }
+  return $redacted
+}
+
+function Assert-AgyVersion {
+  $verRaw = (& agy-byom --version 2>&1 | Out-String)
+  if ($verRaw -notmatch '(\d+)\.(\d+)\.(\d+)') {
+    throw "Unable to parse agy-byom version: $(Format-Redacted $verRaw)"
+  }
+  $cur = [Version]::new([int]$Matches[1], [int]$Matches[2], [int]$Matches[3])
+  $req = [Version]::new($MinVersion)
+  if ($cur.Major -ne $req.Major -or $cur -lt $req) {
+    throw "Unsupported agy-byom version ($cur). Expected >= $MinVersion (1.x)."
   }
 }
 
@@ -50,10 +84,16 @@ if (-not $resp -or -not ($resp.data -is [System.Collections.IEnumerable])) {
 $seen = @{}
 $models = @()
 $missingCaps = 0
+$invalidIds = 0
 foreach ($m in $resp.data) {
   if (-not $m -or -not ($m.id -is [string])) { continue }
   $id = $m.id.Trim()
-  if (-not $id -or $seen.ContainsKey($id)) { continue }
+  if (-not $id) { continue }
+  if ($id -match '[,\s\r\n]') {
+    $invalidIds++
+    continue
+  }
+  if ($seen.ContainsKey($id)) { continue }
   if (-not $m.capabilities) { $missingCaps++ }
   $c = $m.capabilities
   if (-not $c -or ($c.streaming -ne $false -and $c.tool_selection_only -ne $true)) {
@@ -62,20 +102,24 @@ foreach ($m in $resp.data) {
   }
 }
 
+if ($invalidIds -gt 0) {
+  Write-Warning "Skipped $invalidIds invalid model ID(s) containing commas or whitespace."
+}
 if ($models.Count -eq 0) { throw "No compatible models found at $ModelsUrl" }
 if ($missingCaps -gt 0) {
-  Write-Warning "$missingCaps model(s) omitted capabilities metadata; run agy-byom test-tools to verify."
+  Write-Warning "$missingCaps model(s) omitted capabilities metadata (unverified); run agy-byom test-tools to verify."
 }
 $modelList = $models -join ","
 
 if (-not (Get-Command agy-byom -ErrorAction SilentlyContinue)) {
   Write-Host "==> Installing agy-byom@$AgyByomVersion..."
-  Invoke-NativeChecked "npx agy-byom install" { npx.cmd -y "agy-byom@$AgyByomVersion" install --no-restart }
+  Invoke-NativeCapture "npx agy-byom install" { npx.cmd -y "agy-byom@$AgyByomVersion" install --no-restart } | Out-Null
 }
+Assert-AgyVersion
 
 $env:BYOM_PROVIDER_KEY = $env:PROVIDER_API_KEY
 try {
-  Invoke-NativeChecked "agy-byom add-provider" {
+  $addOut = Invoke-NativeCapture "agy-byom add-provider" {
     agy-byom add-provider `
       --id $ProviderId `
       --name $ProviderName `
@@ -87,13 +131,19 @@ try {
       --sync `
       --json
   }
+  if ($addOut) { Write-Host $addOut }
 
-  Invoke-NativeChecked "agy-byom sync-antigravity" {
+  $syncOut = Invoke-NativeCapture "agy-byom sync-antigravity" {
     agy-byom sync-antigravity --unlock-orchestrator
   }
+  if ($syncOut) { Write-Host $syncOut }
 
-  Invoke-NativeChecked "agy-byom doctor" {
-    agy-byom doctor --json | Out-Null
+  $doctorOut = Invoke-NativeCapture "agy-byom doctor" {
+    agy-byom doctor --json
+  }
+  $doctorJson = $doctorOut | ConvertFrom-Json
+  if ($doctorJson.ok -eq $false -or $doctorJson.validationOk -eq $false -or ($doctorJson.antigravity -and $doctorJson.antigravity.inSync -eq $false)) {
+    throw "agy-byom doctor reported unhealthy state (ok=$($doctorJson.ok), validationOk=$($doctorJson.validationOk), inSync=$($doctorJson.antigravity.inSync))"
   }
 } finally {
   Remove-Item Env:BYOM_PROVIDER_KEY -ErrorAction SilentlyContinue

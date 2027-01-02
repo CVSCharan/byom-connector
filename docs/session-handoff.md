@@ -13,7 +13,7 @@
 2. **Cross-Platform Deterministic Integration Tests & CI**:
    - Added `tests/runtime/test-setup.mjs` + mock `agy-byom` fixtures (`tests/runtime/fixtures/`) and `.github/workflows/runtime-ci.yml` (`ubuntu-latest` + `windows-latest`).
    - Verified `bash -n scripts/setup-byom.sh` and `node tests/runtime/test-setup.mjs` locally on `darwin` (`ALL RUNTIME INTEGRATION TESTS PASSED`).
-   - Confirmed local `agy-byom v1.6.1` `doctor --json` passes (`inSync: true`).
+   - **S10.1 Closure**: Resolved `R08`–`R15` (doctor JSON health validation, downstream output redaction, input/model ID validation, version floor `>= 1.6.0` across scripts & `SKILL.md`, stateful repeated-setup & partial-failure tests, and `ubuntu-latest` / `windows-latest` / `macos-latest` Runtime CI + Gitleaks).
    - Real third-party provider qualification (WP04) remains pending operator-authorized credentials; `F21` remains an accepted runtime-evidence deferral.
 
 ## Next Owner Actions
