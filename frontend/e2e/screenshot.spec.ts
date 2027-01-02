@@ -90,7 +90,7 @@ test.describe("Homepage specific", () => {
     // F15: OS tabs support ArrowRight / ArrowLeft keyboard navigation
     const unixTab = page.getByRole("tab", { name: "macOS / Linux" });
     const winTab = page.getByRole("tab", { name: "Windows" });
-    const nextBtn = page.getByRole("button", { name: "Next step →" });
+    const nextBtn = page.getByRole("button", { name: /^Continue:/i });
 
     // Step to Install connector on macOS / Linux and test exact unwrapped + wrapped clipboard
     await nextBtn.click();
@@ -129,8 +129,8 @@ test.describe("Homepage specific", () => {
     await expect(page.locator("#install")).toContainText('agy-byom settings --hide "<provider>/<model>" --sync');
     await expect(page.locator("#install")).toContainText("agy-byom sync-antigravity --remove");
 
-    // Previous button navigates back
-    await page.getByRole("button", { name: "← Previous" }).click();
+    // Back button navigates back
+    await page.getByRole("button", { name: "Back" }).click();
     await expect(page.locator("#install")).toContainText("Step 3 of 4");
   });
 });

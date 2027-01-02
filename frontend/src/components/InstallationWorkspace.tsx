@@ -72,6 +72,25 @@ agy-byom test-tools --provider "myprovider" --model "<model-id>" --json`;
 const HIDE_MODEL_COMMAND = `agy-byom settings --hide "<provider>/<model>" --sync`;
 const REMOVE_SYNC_COMMAND = `agy-byom sync-antigravity --remove`;
 
+function ChevronIcon({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg
+      className="h-3.5 w-3.5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      aria-hidden="true"
+    >
+      {direction === "left" ? (
+        <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+      ) : (
+        <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+    </svg>
+  );
+}
+
 export function InstallationWorkspace() {
   const [platform, setPlatform] = useState<Platform>("unix");
   const [activeStep, setActiveStep] = useState<StepId>("prereqs");
@@ -85,6 +104,7 @@ export function InstallationWorkspace() {
 
   const stepIndex = STEPS.findIndex((s) => s.id === activeStep);
   const cfg = COMMANDS[platform];
+  const nextStep = stepIndex < STEPS.length - 1 ? STEPS[stepIndex + 1] : null;
 
   function selectStep(id: StepId) {
     setActiveStep(id);
@@ -158,14 +178,14 @@ export function InstallationWorkspace() {
         </div>
       </div>
 
-      {/* Workspace grid: Step Navigator + Wide Command Panel */}
+      {/* Workspace grid: Left-rail Step Navigator + Wide Command Panel */}
       <div
         id="install-os-tabpanel"
         role="tabpanel"
         aria-labelledby={`tab-${platform}`}
         className="mt-5 grid gap-5 lg:grid-cols-12 items-start"
       >
-        <nav aria-label="Installation steps" className="lg:col-span-4 grid gap-2 min-w-0">
+        <nav aria-label="Installation steps" className="lg:col-span-4 space-y-1.5 min-w-0">
           {STEPS.map((step) => {
             const isActive = activeStep === step.id;
             return (
@@ -174,23 +194,31 @@ export function InstallationWorkspace() {
                 type="button"
                 onClick={() => selectStep(step.id)}
                 aria-current={isActive ? "step" : undefined}
-                className={`w-full rounded-xl border p-3.5 text-left transition-colors ${
+                className={`group relative w-full rounded-xl px-3.5 py-3 text-left transition-colors ${
                   isActive
-                    ? "border-violet-500/50 bg-violet-500/10"
-                    : "border-zinc-800/70 bg-zinc-950/60 hover:border-zinc-700"
+                    ? "bg-violet-500/12 ring-1 ring-violet-500/40"
+                    : "hover:bg-white/[0.03]"
                 }`}
               >
+                <span
+                  className={`absolute left-0 top-2.5 bottom-2.5 w-0.5 rounded-full transition-colors ${
+                    isActive ? "bg-cyan-400" : "bg-transparent group-hover:bg-zinc-700"
+                  }`}
+                  aria-hidden="true"
+                />
                 <div className="flex items-center gap-2.5">
                   <span
                     className={`font-mono text-xs font-semibold ${
-                      isActive ? "text-violet-300" : "text-zinc-400"
+                      isActive ? "text-cyan-300" : "text-zinc-400"
                     }`}
                   >
                     {step.number}
                   </span>
-                  <span className="text-sm font-semibold text-zinc-100">{step.title}</span>
+                  <span className={`text-sm font-semibold ${isActive ? "text-zinc-50" : "text-zinc-300"}`}>
+                    {step.title}
+                  </span>
                 </div>
-                <p className="mt-1 text-xs text-zinc-400">{step.summary}</p>
+                <p className="mt-0.5 pl-6 text-xs text-zinc-400">{step.summary}</p>
               </button>
             );
           })}
@@ -198,7 +226,7 @@ export function InstallationWorkspace() {
 
         <div ref={panelRef} className="lg:col-span-8 min-w-0 space-y-4">
           {activeStep === "prereqs" && (
-            <div className="rounded-xl border border-zinc-800/70 bg-zinc-950/70 p-5 space-y-4">
+            <div className="rounded-xl border border-zinc-800/80 bg-[#0B0C11] p-5 space-y-4">
               <h4 className="text-base font-semibold text-zinc-100">
                 Check prerequisites before installing
               </h4>
@@ -292,7 +320,7 @@ export function InstallationWorkspace() {
                 <span>
                   Models missing or HTTP 401/503?{" "}
                   <Link href="/docs/troubleshooting" className="text-cyan-300 hover:underline">
-                    See troubleshooting →
+                    See troubleshooting
                   </Link>
                 </span>
                 <button
@@ -324,24 +352,41 @@ export function InstallationWorkspace() {
             </div>
           )}
 
-          {/* Consistent Previous / Next Step Footer */}
-          <div className="flex items-center justify-between border-t border-zinc-800/70 pt-4">
-            <button
-              type="button"
-              disabled={stepIndex === 0}
-              onClick={() => stepIndex > 0 && selectStep(STEPS[stepIndex - 1].id)}
-              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              ← Previous
-            </button>
-            <button
-              type="button"
-              disabled={stepIndex === STEPS.length - 1}
-              onClick={() => stepIndex < STEPS.length - 1 && selectStep(STEPS[stepIndex + 1].id)}
-              className="rounded-lg bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Next step →
-            </button>
+          {/* Sleek Step Footer: Progress dots + Back / Continue */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800/70 pt-4">
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              {STEPS.map((s, idx) => (
+                <span
+                  key={s.id}
+                  className={`h-1.5 rounded-full transition-all ${
+                    idx === stepIndex ? "w-5 bg-cyan-400" : "w-1.5 bg-zinc-700"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              {stepIndex > 0 && (
+                <button
+                  type="button"
+                  onClick={() => selectStep(STEPS[stepIndex - 1].id)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/80 bg-zinc-950 px-3 py-2 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+                >
+                  <ChevronIcon direction="left" />
+                  Back
+                </button>
+              )}
+              {nextStep && (
+                <button
+                  type="button"
+                  onClick={() => selectStep(nextStep.id)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-violet-700"
+                >
+                  Continue: {nextStep.title}
+                  <ChevronIcon direction="right" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
