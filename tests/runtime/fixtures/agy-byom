@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+const fs = require("fs");
+const args = process.argv.slice(2);
+const sub = args[0] || "";
+
+if (sub === "--version") {
+  const extra = process.env.MOCK_AGY_VERSION_LEAK === "1" && process.env.EXPECTED_SECRET_KEY
+    ? ` token=${process.env.EXPECTED_SECRET_KEY}`
+    : "";
+  console.log(`agy-byom ${process.env.MOCK_AGY_VERSION || "v1.6.1"}${extra}`);
+  const verExit = Number(process.env.MOCK_AGY_VERSION_EXIT || "0");
+  process.exit(Number.isFinite(verExit) ? verExit : 0);
+}
+
+const logFile = process.env.MOCK_AGY_LOG;
+if (logFile) {
+  fs.appendFileSync(logFile, JSON.stringify({
+    args,
+    hasEnvKey: Boolean(process.env.BYOM_PROVIDER_KEY),
+    keyMatches: process.env.BYOM_PROVIDER_KEY === process.env.EXPECTED_SECRET_KEY,
+  }) + "\n");
+}
+
+if (process.env.MOCK_AGY_LEAK_SECRET === "1" && process.env.EXPECTED_SECRET_KEY && sub !== "doctor") {
+  console.log(`DEBUG leaked token=${process.env.EXPECTED_SECRET_KEY}`);
+  console.error(`ERR leaked token=${process.env.EXPECTED_SECRET_KEY}`);
+}
+
+const failAt = process.env.MOCK_AGY_FAIL_AT || "";
+if (failAt && sub === failAt) {
+  console.error(`Mock failure at ${sub}`);
+  process.exit(2);
+}
+
+const stateFile = process.env.MOCK_AGY_STATE_FILE;
+let state = { providers: {} };
+if (stateFile && fs.existsSync(stateFile)) {
+  state = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+}
+
+if (sub === "add-provider") {
+  const idIdx = args.indexOf("--id");
+  const modelIdx = args.indexOf("--model");
+  const id = idIdx >= 0 ? args[idIdx + 1] : "unknown";
+  const models = modelIdx >= 0 ? args[modelIdx + 1] : "";
+  state.providers[id] = { models };
+  if (stateFile) fs.writeFileSync(stateFile, JSON.stringify(state));
+  console.log(JSON.stringify({ ok: true, id, models }));
+} else if (sub === "sync-antigravity") {
+  state.synced = true;
+  if (stateFile) fs.writeFileSync(stateFile, JSON.stringify(state));
+  console.log("ok");
+} else if (sub === "doctor") {
+  if (process.env.MOCK_AGY_DOCTOR_EMPTY === "1") {
+    console.log(JSON.stringify({}));
+  } else if (process.env.MOCK_AGY_DOCTOR_MISSING_ANTIGRAVITY === "1") {
+    console.log(JSON.stringify({ ok: true, validationOk: true }));
+  } else if (process.env.MOCK_AGY_DOCTOR_LEAK_FIELD === "1") {
+    console.log(JSON.stringify({
+      ok: process.env.EXPECTED_SECRET_KEY || "secret",
+      validationOk: true,
+      antigravity: { inSync: true },
+    }));
+  } else {
+    const inSync = process.env.MOCK_AGY_DOCTOR_INSYNC !== "false";
+    const ok = process.env.MOCK_AGY_DOCTOR_OK !== "false";
+    console.log(JSON.stringify({
+      ok,
+      validationOk: ok,
+      antigravity: { inSync, syncedKeys: Object.keys(state.providers) },
+    }));
+  }
+} else {
+  console.log("ok");
+}
