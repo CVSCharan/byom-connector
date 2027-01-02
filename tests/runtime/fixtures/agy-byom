@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+const fs = require("fs");
+const args = process.argv.slice(2);
+const logFile = process.env.MOCK_AGY_LOG;
+if (logFile) {
+  fs.appendFileSync(logFile, JSON.stringify({
+    args,
+    hasEnvKey: Boolean(process.env.BYOM_PROVIDER_KEY),
+    keyMatches: process.env.BYOM_PROVIDER_KEY === process.env.EXPECTED_SECRET_KEY,
+  }) + "\n");
+}
+const sub = args[0] || "";
+const failAt = process.env.MOCK_AGY_FAIL_AT || "";
+if (failAt && sub === failAt) {
+  console.error(`Mock failure at ${sub}`);
+  process.exit(2);
+}
+if (sub === "add-provider") {
+  console.log(JSON.stringify({ ok: true, provider: args }));
+} else if (sub === "doctor") {
+  console.log(JSON.stringify({ ok: true }));
+} else {
+  console.log("ok");
+}
