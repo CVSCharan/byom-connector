@@ -17,8 +17,9 @@
    - **S10.2 Final Remediation & Merge**: Resolved `R16`–`R18` and residual version-stdin / sanitized-diagnostic edge cases (`a5597d2` -> `fa133de`). PR #6 merged into `main` (`827e67c`), Issue #5 closed, and post-merge `Runtime CI` (`53271462496`) passed across `ubuntu-latest`, `windows-latest`, `macos-latest`, and `secret-scan`. S09 production website verified unaffected (`12/12` routes `HTTP 200`).
    - **S10 Deterministic Engineering Qualification**: **Complete**. Live third-party provider qualification (`WP04`) and authentic runtime GUI screenshots (`F21`) remain separately operator-gated.
 
-## Next Owner Actions
+## Next Owner & Engineering Actions
 
-- (WP04 / `F21`) When ready for live-runtime acceptance, supply an operator-authorized free `/v1` endpoint/key and capture sanitized `agy-byom test-tools` + Antigravity model picker evidence.
+- **(WP04 / `F21` Live Acceptance)**: Run the isolated `openrouter-wp04` (`google/gemma-4-26b-a4b-it:free`) terminal verification, restart Antigravity, and record sanitized `PASS`/`FAIL` + model-picker screenshot evidence.
+- **(S10.3 Next Engineering Sprint)**: Begin `S10.3` (Provider Lifecycle & Credential Management) with an upstream `agy-byom v1.6.1` capability audit under a genuine GitHub issue and focused PR, preserving existing production website stability (see `docs/product-roadmap.md`).
 - Review PR #7 (`feat/ui-codeblock-stepper-polish`) separately (remains on **HOLD**).
-- Keep Marketplace submission on **HOLD** until S11 authorization and owner contact details are provided.
+- Keep Marketplace submission (`S11`) on **HOLD** until authorization and owner contact details are provided.
