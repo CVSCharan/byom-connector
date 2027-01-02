@@ -200,7 +200,17 @@ switch ($CommandName) {
     $pidArg = if ($argList.Count -gt 1) { $argList[1] } else { "" }
     Assert-ProviderId $pidArg
     $cfg = Get-ExportedConfig
-    Get-ProviderMeta $cfg $pidArg | ConvertTo-Json -Depth 10
+    $p = Get-ProviderMeta $cfg $pidArg
+    [PSCustomObject]@{
+      id = $p.id
+      name = if ($p.name) { $p.name } else { $p.id }
+      enabled = ($p.enabled -ne $false)
+      api = if ($p.api) { $p.api } else { "openai-compatible" }
+      auth = if ($p.auth) { $p.auth } else { "bearer" }
+      baseUrl = if ($p.baseUrl) { $p.baseUrl.TrimEnd("/") } else { "" }
+      models = @($p.models | ForEach-Object { if ($_ -is [string]) { $_ } elseif ($_.id) { $_.id } })
+      updatedAt = if ($cfg.updatedAt) { $cfg.updatedAt } else { "" }
+    } | ConvertTo-Json -Depth 5
   }
   "rotate-key" {
     $pidArg = if ($argList.Count -gt 1) { $argList[1] } else { "" }
